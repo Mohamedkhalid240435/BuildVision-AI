@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#122b29">
+<title>BuildVision AI</title>
+<style>
+:root {
+  --ink:#172b2a;
+  --muted:#657574;
+  --line:#dce5e2;
+  --bg:#f4f7f5;
+  --accent:#176b57;
+  --soft:#e8f3ef;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header {
+  background:#122b29;
+  color:white;
+  padding:28px 18px;
+}
+header .tag {
+  font-size:11px;
+  letter-spacing:1.6px;
+  color:#b6d9ce;
+  font-weight:700;
+}
+h1 { font-size:30px; margin:10px 0; }
+header p { color:#d5e4df; line-height:1.5; }
+main { max-width:760px; margin:auto; padding:16px; }
+.card {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:17px;
+  margin-bottom:15px;
+}
+h2 { font-size:18px; margin-top:0; }
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.field { margin-bottom:12px; }
+label {
+  display:block;
+  font-size:13px;
+  font-weight:650;
+  margin-bottom:6px;
+}
+input,select {
+  width:100%;
+  padding:13px;
+  border:1px solid #cbd7d3;
+  border-radius:10px;
+  background:white;
+  font-size:16px;
+  min-height:47px;
+}
+button {
+  width:100%;
+  padding:15px;
+  background:var(--accent);
+  color:white;
+  border:0;
+  border-radius:12px;
+  font-size:16px;
+  font-weight:700;
+}
+.note {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+}
+.result {
+  background:var(--soft);
+  border-radius:14px;
+  padding:15px;
+}
+.big {
+  font-size:25px;
+  font-weight:800;
+  margin:12px 0;
+}
+.row {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+  font-size:14px;
+}
+.row strong { text-align:right; }
+.hidden { display:none; }
+.good { color:#176b57; }
+.warn { color:#9a5b12; }
+.bad { color:#b13b35; }
+.footer {
+  text-align:center;
+  padding:20px;
+  color:var(--muted);
+  font-size:11px;
+}
+@media(max-width:420px) {
+  main { padding:12px; }
+  .card { padding:14px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="tag">TAMIL NADU • FIRST PROTOTYPE</div>
+  <h1>BuildVision AI</h1>
+  <p>Experience your home before it is built.</p>
+  <p>Tell us your plot size, requirements and budget. Let's explore what your dream home could look like.</p>
+</header>
+
+<main>
+
+<section class="card">
+<h2>1. Your Plot Details</h2>
+
+<div class="grid">
+<div class="field">
+<label>Plot width (feet)</label>
+<input id="width" type="number" value="30" min="1">
+</div>
+
+<div class="field">
+<label>Plot length (feet)</label>
+<input id="length" type="number" value="40" min="1">
+</div>
+
+<div class="field">
+<label>Number of floors</label>
+<select id="floors">
+<option value="1">Ground floor</option>
+<option value="2" selected>Ground + 1</option>
+<option value="3">Ground + 2</option>
+</select>
+</div>
+
+<div class="field">
+<label>Total built-up area (sq.ft.)</label>
+<input id="area" type="number" value="1500" min="100">
+</div>
+</div>
+
+<p class="note">
+Enter the total built-up area across all floors.
+Plot area and built-up area are different.
+</p>
+</section>
+
+<section class="card">
+<h2>2. Your Dream Home</h2>
+
+<div class="grid">
+<div class="field">
+<label>Bedrooms</label>
+<select id="beds">
+<option>1</option>
+<option>2</option>
+<option selected>3</option>
+<option>4</option>
+<option>5</option>
+</select>
+</div>
+
+<div class="field">
+<label>Bathrooms</label>
+<select id="baths">
+<option>1</option>
+<option>2</option>
+<option selected>3</option>
+<option>4</option>
+<option>5</option>
+</select>
+</div>
+
+<div class="field">
+<label>Parking</label>
+<select id="parking">
+<option>No parking</option>
+<option selected>1 car</option>
+<option>2 cars</option>
+</select>
+</div>
+
+<div class="field">
+<label>House design</label>
+<select id="style">
+<option>Modern</option>
+<option>Traditional</option>
+<option>Contemporary</option>
+<option>Minimal</option>
+<option>Luxury</option>
+</select>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>3. Your Construction Budget</h2>
+
+<div class="field">
+<label>Maximum budget (₹)</label>
+<input id="budget" type="number" value="2500000" min="100000">
+</div>
+
+<div class="field">
+<label>Construction finish</label>
+<select id="finish">
+<option value="basic">Economy</option>
+<option value="standard" selected>Standard</option>
+<option value="premium">Premium</option>
+</select>
+</div>
+
+<div class="field">
+<label>Lower estimated rate (₹/sq.ft.)</label>
+<input id="low" type="number" value="1800" min="500">
+</div>
+
+<div class="field">
+<label>Upper estimated rate (₹/sq.ft.)</label>
+<input id="high" type="number" value="2600" min="500">
+</div>
+
+<p class="note">
+These rates are editable assumptions for demonstration.
+They are not verified Ramanathapuram contractor quotations.
+</p>
+
+<button onclick="calculate()">Generate My Budget Preview</button>
+</section>
+
+<section class="card hidden" id="results">
+<h2>4. Your Home Budget Analysis</h2>
+
+<div class="result">
+<strong>RAMANATHAPURAM • INDICATIVE ESTIMATE</strong>
+<div class="big" id="range"></div>
+<div class="note" id="rate"></div>
+<h3 id="status"></h3>
+<p class="note" id="explanation"></p>
+</div>
+
+<h2 style="margin-top:20px">Your Project Summary</h2>
+
+<div class="row">
+<span>Plot area</span>
+<strong id="plot"></strong>
+</div>
+<div class="row">
+<span>Built-up area</span>
+<strong id="built"></strong>
+</div>
+<div class="row">
+<span>Floors</span>
+<strong id="floorOut"></strong>
+</div>
+<div class="row">
+<span>Bedrooms / Bathrooms</span>
+<strong id="rooms"></strong>
+</div>
+<div class="row">
+<span>Design</span>
+<strong id="design"></strong>
+</div>
+<div class="row">
+<span>Your budget</span>
+<strong id="budgetOut"></strong>
+</div>
+
+<h2 style="margin-top:20px">Things to verify</h2>
+<ul class="note">
+<li>Foundation and structural engineering.</li>
+<li>Materials and labour charges.</li>
+<li>Electrical and plumbing specifications.</li>
+<li>Flooring, doors and windows.</li>
+<li>Painting and interior finishing.</li>
+<li>Approvals, taxes and external works.</li>
+<li>Keep a suitable contingency provision.</li>
+</ul>
+
+<p class="note">
+This is a preliminary area-times-rate calculator.
+It does not create approved architectural drawings,
+structural calculations or construction quotations.
+Actual costs depend on site conditions and specifications.
+</p>
+</section>
+
+</main>
+
+<div class="footer">
+BuildVision AI • Prototype 0.1 • Tamil Nadu, India
+</div>
+
+<script>
+function money(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style:"currency",
+    currency:"INR",
+    maximumFractionDigits:0
+  }).format(value);
+}
+
+function calculate() {
+
+  const width = Number(document.getElementById("width").value);
+  const length = Number(document.getElementById("length").value);
+  const area = Number(document.getElementById("area").value);
+  const budget = Number(document.getElementById("budget").value);
+  const low = Number(document.getElementById("low").value);
+  const high = Number(document.getElementById("high").value);
+
+  const values = [width,length,area,budget,low,high];
+
+  if(values.some(v => !Number.isFinite(v) || v <= 0) || high < low) {
+    alert("Please enter valid positive numbers. Upper rate must not be lower than lower rate.");
+    return;
+  }
+
+  const min = area * low;
+  const max = area * high;
+
+  document.getElementById("range").textContent =
+    money(min) + " – " + money(max);
+
+  document.getElementById("rate").textContent =
+    money(low) + " to " + money(high) +
+    " per sq.ft. for " + area.toLocaleString("en-IN") + " sq.ft.";
+
+  const status = document.getElementById("status");
+  const explanation = document.getElementById("explanation");
+
+  if(budget >= max) {
+    status.textContent = "Your budget covers this preliminary range.";
+    status.className = "good";
+    explanation.textContent =
+      "There may be room for design choices, subject to a detailed estimate.";
+  }
+  else if(budget >= min) {
+    status.textContent = "Your budget may fit the lower estimate.";
+    status.className = "warn";
+    explanation.textContent =
+      "You may need simpler finishes, reduced built-up area or tighter quotations.";
+  }
+  else {
+    status.textContent = "Your current requirements may exceed your budget.";
+    status.className = "bad";
+    explanation.textContent =
+      "Consider reducing built-up area, simplifying finishes or phasing non-essential work. Never compromise structural safety.";
+  }
+
+  document.getElementById("plot").textContent =
+    width + " × " + length + " ft (" +
+    (width * length).toLocaleString("en-IN") + " sq.ft.)";
+
+  document.getElementById("built").textContent =
+    area.toLocaleString("en-IN") + " sq.ft.";
+
+  const floors = Number(document.getElementById("floors").value);
+  document.getElementById("floorOut").textContent =
+    floors === 1 ? "Ground floor" : "Ground + " + (floors - 1);
+
+  document.getElementById("rooms").textContent =
+    document.getElementById("beds").value + " bedrooms / " +
+    document.getElementById("baths").value + " bathrooms";
+
+  document.getElementById("design").textContent =
+    document.getElementById("style").value + " / " +
+    document.getElementById("finish").value + " / " +
+    document.getElementById("parking").value;
+
+  document.getElementById("budgetOut").textContent = money(budget);
+
+  document.getElementById("results").classList.remove("hidden");
+
+  document.getElementById("results").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+</script>
+
+</body>
+</html>
