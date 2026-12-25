@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BuildVision AI | v0.13</title>
+<title>BuildVision AI | v0.14</title>
 <meta name="description" content="Plan your home, preview a conceptual 3D exterior and estimate construction costs with BuildVision AI.">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="brand"><div class="logo">BV</div><div><h1>BuildVision AI</h1><p>Experience your house before it is built · v0.11 · 360° Home Tour</p></div></div></header>
+<header><div class="brand"><div class="logo">BV</div><div><h1>BuildVision AI</h1><p>Experience your house before it is built · v0.14 · 360° Home Tour</p></div></div></header>
 <main class="wrap"><div class="workspace-intro"><div><span class="eyebrow">YOUR HOME, BEFORE IT EXISTS</span><h2>Design it. Explore it. Make it yours.</h2><p>One connected workspace for your floor plan, 3D exterior, interiors and construction estimate.</p></div><div class="workspace-chip"><span class="live-dot"></span> Design workspace</div></div>
 <nav class="nav" aria-label="Main navigation">
 <button class="active" data-tab="studio">3D House Studio</button><button data-tab="designer">Floor Plan Designer</button><button data-tab="architect">Architecture & Interior</button><button data-tab="tour">360° Home Tour</button><button data-tab="cost">Cost Estimator</button><button data-tab="supplier">Supplier Portal</button><button data-tab="admin">Admin Database</button>
@@ -77,20 +77,32 @@
 <div class="card"><h3>v0.5 design status</h3><div class="stats"><div class="stat"><strong id="intRooms">—</strong><span>Rooms on selected floor</span></div><div class="stat"><strong id="intArea">—</strong><span>Allocated room area</span></div><div class="stat"><strong>v0.5</strong><span>Shared floor-plan data</span></div></div><p class="hint">The room arrangement comes directly from the v0.4 floor-plan data. Changes made in the Floor Plan Designer are reflected when you apply the interior preview.</p></div>
 </section>
 <section id="tour" class="panel">
-<div class="card"><h2>Realistic Home Tour · v0.13</h2><p class="sub">Explore your floor plan in first person. Add real GLB furniture and your own wall/floor texture images to replace the illustrative materials.</p>
-<div class="tour-toolbar"><div class="field"><label for="tourRoomSelect">Start in a room</label><select id="tourRoomSelect"><option value="">Loading rooms…</option></select></div><div class="tour-actions"><button class="btn secondary" id="tourPrev">← Previous start room</button><button class="btn primary" id="tourNext">Next start room →</button><button class="btn secondary" id="tourReset">Reset position</button></div></div>
+<div class="card"><h2>Whole-house Walkthrough · v0.14</h2><p class="sub">Start outside your home, walk through the plot and enter the house. Furnish rooms from the asset library and explore the same scene in first person.</p>
+<div class="tour-toolbar"><div class="field"><label for="tourRoomSelect">Start position</label><select id="tourRoomSelect"><option value="outside">Outside · front gate</option></select></div><div class="tour-actions"><button class="btn secondary" id="tourReset">Return outside</button></div></div>
 <div class="tour-current"><strong id="tourRoomName">Your home tour is ready</strong><span id="tourRoomMeta">Select a room from your active floor plan.</span></div>
-<div class="bv-asset-panel">
- <div><strong>Bring real-world assets into your home</strong><p class="hint">Import a furniture/fixture model (.glb recommended), or apply real image textures to walls and floors. Local uploads are temporary for this browser session; use a hosted raw URL to reuse an asset later.</p></div>
- <div class="bv-asset-grid">
-  <div class="field"><label for="tourModelFile">Import 3D model (.GLB / .GLTF)</label><input id="tourModelFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json"></div>
-  <div class="field"><label for="tourModelUrl">Or paste a hosted .GLB URL</label><input id="tourModelUrl" type="url" placeholder="https://.../sofa.glb"></div>
-  <div class="field"><label for="tourWallImage">Wall texture image</label><input id="tourWallImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
-  <div class="field"><label for="tourFloorImage">Floor texture image</label><input id="tourFloorImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
+<div class="bv-asset-panel bv-library-panel">
+ <div><strong>BuildVision 3D Asset Library</strong><p class="hint">Choose an asset, customise its finish and placement, then add it to your selected room. Your placements are saved in this browser.</p></div>
+ <div class="bv-library-grid">
+  <div class="field"><label for="bvCatalogAsset">Choose from BuildVision assets</label><select id="bvCatalogAsset"><option value="">Loading built-in 3D assets…</option></select></div>
+  <div class="field"><label for="bvAssetCategory">Asset category</label><select id="bvAssetCategory"><option>Living room</option><option>Bedroom</option><option>Kitchen</option><option>Bathroom</option><option>Doors & windows</option><option>Lighting</option><option>Decor</option><option>Outdoor & gate</option><option>Custom</option></select></div>
+  <div class="field"><label for="bvAssetName">Asset name</label><input id="bvAssetName" value="My 3D model" placeholder="e.g. Three-seat sofa"></div>
+  <div class="field"><label for="bvAssetUrl">Hosted GLB model URL</label><input id="bvAssetUrl" type="url" placeholder="https://your-site/model.glb"></div>
+  <div class="field"><label for="bvAssetFile">Or choose a GLB file</label><input id="bvAssetFile" type="file" accept=".glb,model/gltf-binary"></div>
  </div>
- <div class="actions"><button class="btn primary" id="tourLoadModel">Add 3D furniture to current room</button><button class="btn secondary" id="tourApplyTextures">Apply uploaded wall / floor textures</button><button class="btn secondary" id="tourClearAssets">Clear imported 3D models</button></div>
- <div id="tourAssetMessage" class="hint" aria-live="polite">Tip: GLB is the easiest format because it normally packages geometry and textures into one file.</div>
- <div class="bv-asset-credit">Starter assets: <a href="https://poly.pizza/bundle/Furniture-Kit-NoG1sEUD1z" target="_blank" rel="noopener">Furniture Kit (GLB, CC0)</a> · <a href="https://polyhaven.com/models" target="_blank" rel="noopener">Poly Haven models</a> · <a href="https://ambientcg.com/view?id=Plaster001" target="_blank" rel="noopener">Plaster texture</a> · <a href="https://ambientcg.com/view?id=Concrete046" target="_blank" rel="noopener">Concrete texture</a>. Check each asset licence before distribution.</div>
+ <div class="bv-library-grid">
+  <div class="field"><label for="bvPlaceRoom">Place in room</label><select id="bvPlaceRoom"></select></div>
+  <div class="field"><label for="bvPlaceAnchor">Placement position</label><select id="bvPlaceAnchor"><option value="center">Room centre</option><option value="north">Back wall</option><option value="south">Front wall</option><option value="east">Right wall</option><option value="west">Left wall</option><option value="free">Custom position</option></select></div>
+  <div class="field"><label for="bvOffsetX">Position X offset (m)</label><input id="bvOffsetX" type="number" step="0.1" value="0"></div>
+  <div class="field"><label for="bvOffsetZ">Position Z offset (m)</label><input id="bvOffsetZ" type="number" step="0.1" value="0"></div>
+  <div class="field"><label for="bvAssetRotation">Rotate (degrees)</label><input id="bvAssetRotation" type="number" step="5" value="0"></div>
+  <div class="field"><label for="bvAssetScale">Object size (%)</label><input id="bvAssetScale" type="number" min="10" max="300" value="100"></div>
+  <div class="field"><label for="bvAssetFinish">Object finish / tint</label><input id="bvAssetFinish" type="color" value="#ffffff"></div>
+ </div>
+ <div class="actions"><button class="btn primary" id="bvAddLibraryAsset">Add to my home</button><button class="btn secondary" id="bvSaveLibraryAsset">Save to my library</button><button class="btn secondary" id="bvRemovePlacedAssets">Remove placed assets</button></div>
+ <div id="bvAssetLibraryList" class="bv-library-list"></div>
+ <div id="tourAssetMessage" class="hint" aria-live="polite">Add a hosted GLB or select a local GLB file. Local files last only for this browser session; hosted URLs can be reused.</div>
+ <details class="bv-texture-tools"><summary>Wall and floor finishes</summary><div class="bv-library-grid" style="margin-top:12px"><div class="field"><label for="tourWallImage">Wall texture image</label><input id="tourWallImage" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="field"><label for="tourFloorImage">Floor texture image</label><input id="tourFloorImage" type="file" accept="image/png,image/jpeg,image/webp"></div></div><button class="btn secondary" id="tourApplyTextures">Apply wall / floor textures</button></details>
+ <div class="bv-asset-credit">Use models you own or models whose licence permits your intended use. Keep the original asset licence and attribution with your project.</div>
 </div>
 <div class="tour-walk-hud"><strong>WALK MODE</strong><span id="tourWalkHint">Click inside the view · WASD / arrow keys to walk · Mouse to look · ESC to release</span></div><div class="visual tour-visual" id="tour3d"><div class="empty">Open the Home Tour tab after creating your floor plan.</div></div><div class="tour-touch-controls" aria-label="Touch movement controls"><button id="tourForward" aria-label="Move forward">↑</button><div><button id="tourLeft" aria-label="Move left">←</button><button id="tourBack" aria-label="Move backward">↓</button><button id="tourRight" aria-label="Move right">→</button></div></div>
 <div class="feature-legend"><span><i class="legend-dot door"></i>Entry / room door</span><span><i class="legend-dot window"></i>Window & glazing</span><span><i class="legend-dot furniture"></i>Room furniture</span><span><i class="legend-dot finish"></i>Floor material</span></div>
@@ -108,7 +120,7 @@
 <section id="supplier" class="panel"><div class="card"><h2>Supplier quotation submission</h2><p class="sub">Suppliers can submit indicative material rates for review. This demo stores submissions only in this browser.</p><div class="grid">
 <div class="field half"><label for="supplierName">Supplier / business name</label><input id="supplierName" placeholder="Business name"></div><div class="field half"><label for="supplierContact">Contact number / email</label><input id="supplierContact" placeholder="Contact details"></div><div class="field"><label for="supplierCity">City / district</label><input id="supplierCity" value="Ramanathapuram"></div><div class="field"><label for="supplierMaterial">Material</label><select id="supplierMaterial"><option>Cement</option><option>Steel</option><option>Brick</option><option>Sand</option><option>Aggregate</option></select></div><div class="field"><label for="supplierRate">Quoted rate (₹)</label><input id="supplierRate" type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label for="supplierUnit">Unit</label><select id="supplierUnit"><option>bag</option><option>kg</option><option>piece</option><option>cu.ft.</option></select></div><div class="field full"><label for="supplierNotes">Notes (grade, brand, delivery, taxes, validity)</label><input id="supplierNotes" placeholder="Optional details"></div></div><div class="actions"><button class="btn primary" id="submitQuote">Submit Quotation</button></div><div id="supplierMessage" aria-live="polite"></div></div><div class="card"><h3>My submitted quotations on this device</h3><div id="supplierQuotes" class="empty">No quotations submitted yet.</div></div></section>
 <section id="admin" class="panel"><div class="card"><h2>Admin database</h2><p class="sub">Demo admin controls. The PIN is visible in this front-end code and is not secure authentication.</p><div id="adminLogin"><div class="grid"><div class="field"><label for="adminPin">Demo admin PIN</label><input id="adminPin" type="password" placeholder="Enter demo PIN"></div></div><div class="actions"><button class="btn primary" id="adminUnlock">Unlock Admin</button></div><p class="hint">Demo PIN: <strong>1234</strong>. Replace this with secure server-side authentication before public use.</p></div><div id="adminArea" class="hidden"><div class="notice success">Admin demo unlocked on this browser.</div><h3>Supplier quotations awaiting review</h3><div id="adminQuotes" class="empty">No supplier quotations available.</div><h3 style="margin-top:22px">Current material database</h3><div class="table-wrap"><table><thead><tr><th>Material</th><th>Rate</th><th>Unit</th><th>Usage / sq.ft.</th><th>Action</th></tr></thead><tbody id="adminRates"></tbody></table></div><div class="actions"><button class="btn secondary" id="exportData">Export Local Data (JSON)</button><button class="btn danger" id="clearQuotes">Delete All Quotations</button><button class="btn secondary" id="adminLock">Lock Admin</button></div></div></div></section>
-<div class="footer">BuildVision AI v0.13 · Realistic asset-ready home visualisation · Conceptual only.</div>
+<div class="footer">BuildVision AI v0.14 · Asset library and whole-house walkthrough · Conceptual only.</div>
 </main>
 <script src="app.js" defer></script>
 </body></html>
