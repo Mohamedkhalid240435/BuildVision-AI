@@ -1,0 +1,12 @@
+[
+ {"name":"Sofa","category":"Living room","file":"./models/sofa.glb"},
+ {"name":"Bed","category":"Bedroom","file":"./models/bed.glb"},
+ {"name":"Dining table & chairs","category":"Living room","file":"./models/dining-table.glb"},
+ {"name":"Wardrobe","category":"Bedroom","file":"./models/wardrobe.glb"},
+ {"name":"Kitchen base cabinet","category":"Kitchen","file":"./models/kitchen-cabinet.glb"},
+ {"name":"Bathroom vanity","category":"Bathroom","file":"./models/bathroom-vanity.glb"},
+ {"name":"Interior door","category":"Doors & windows","file":"./models/interior-door.glb"},
+ {"name":"Window","category":"Doors & windows","file":"./models/window.glb"},
+ {"name":"Ceiling light","category":"Lighting","file":"./models/ceiling-light.glb"},
+ {"name":"Garden chair","category":"Outdoor & gate","file":"./models/garden-chair.glb"}
+]
