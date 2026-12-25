@@ -67,3 +67,10 @@ header{position:relative;overflow:hidden;background:linear-gradient(112deg,#101d
 .bv16-door-card h4{margin:0 0 6px;color:#24364a}
 .bv16-door-markers{pointer-events:none}
 #tourRoomSelect{min-width:220px}
+
+/* v0.16 exterior-first tour and room scale */
+#tourStartWalk{min-width:180px}
+.tour-current{display:flex;flex-direction:column;gap:4px}
+.tour-current strong{font-size:16px}
+.bv16-door-card .actions{margin-top:8px}
+.bv16-door-card .hint{line-height:1.5}
