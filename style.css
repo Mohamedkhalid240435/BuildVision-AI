@@ -37,3 +37,27 @@ header{position:relative;overflow:hidden;background:linear-gradient(112deg,#101d
 .bv-texture-tools summary{cursor:pointer;font-weight:750;color:var(--ink)}
 @media(max-width:850px){.bv-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.bv-library-grid{grid-template-columns:1fr}}
+
+
+/* BuildVision AI v0.15 — Interior Studio */
+.bv15-editor{margin-top:18px}
+.bv15-layout{display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr);gap:16px;align-items:start}
+.bv15-palette{background:#f7f9fc;border:1px solid #dbe3ee;border-radius:14px;padding:14px;max-height:720px;overflow:auto}
+.bv15-palette>strong{display:block;margin-bottom:4px;color:#1e293b}
+.bv15-palette-head span,.bv15-palette .hint{display:block;margin-bottom:12px}
+.bv15-group{border-top:1px solid #e2e8f0;padding-top:10px;margin-top:10px}
+.bv15-group h4{font-size:13px;margin:0 0 8px;color:#475569}
+.bv15-group>div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.bv15-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid #d7e0ec;background:white;border-radius:10px;padding:9px;cursor:grab;color:#1e293b;min-height:72px}
+.bv15-item:active{cursor:grabbing}
+.bv15-item b{font-size:20px;color:#315b85}
+.bv15-item span{font-size:12px;font-weight:650}
+.bv15-item small{font-size:10px;color:#64748b}
+.bv15-plan-wrap{min-width:0}
+.bv15-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bv15-plan{width:100%;min-height:280px;background:#f8fafc;border:1px solid #dbe3ee;border-radius:12px;overflow:hidden;touch-action:none}
+.bv15-plan svg{display:block;width:100%;height:auto;max-height:650px;touch-action:none}
+.bv15-plan [data-furn]{cursor:move}
+.bv15-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0}
+@media(max-width:850px){.bv15-layout{grid-template-columns:1fr}.bv15-palette{max-height:320px}.bv15-group>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.bv15-group>div{grid-template-columns:repeat(2,minmax(0,1fr))}.bv15-toolbar>div{display:flex;flex-wrap:wrap;gap:5px}}
