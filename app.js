@@ -398,7 +398,7 @@ async function renderTour3D(){
    const ceilingLamp=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.045,24),new THREE.MeshStandardMaterial({color:'#fff4d9',emissive:'#ffcf82',emissiveIntensity:.65,roughness:.3}));ceilingLamp.position.set(cx,wallH-.12+floorY,cz);scene.add(ceilingLamp);const roomLight=new THREE.PointLight(0xffdfb5,.42,Math.max(5,Math.max(rw,rd)*2.2));roomLight.position.set(cx,wallH-.35+floorY,cz);scene.add(roomLight);
    // Window assembly on the outer-facing rear wall, with a sill and glazing.
    const ww=Math.min(1.35,rd*.34),winZ=z0+rd*.25;box(x0+.025,1.72,winZ,.08,1.02,ww,darkWood);box(x0+.075,1.72,winZ,.025,.88,ww*.88,glass);box(x0+.095,1.72,winZ,.04,.9,.045,metal);box(x0+.12,1.16,winZ,.22,.11,ww+.12,wood);box(x0+.02,1.72,winZ-ww*.55,.06,1.04,.12,new THREE.MeshStandardMaterial({color:'#d9d0c3',roughness:.96}));box(x0+.02,1.72,winZ+ww*.55,.06,1.04,.12,new THREE.MeshStandardMaterial({color:'#d9d0c3',roughness:.96}));
-   addTextTag(THREE,scene,(r.name||'ROOM').toUpperCase(),[cx,wallH+.23+floorY,cz],'#244b78');
+   // v0.21: room names are shown in the walkthrough HUD, not floating above rooms.
   });
   roomYOffset=0;
   // Ground plane outside the floor plan for natural light spill at openings.
