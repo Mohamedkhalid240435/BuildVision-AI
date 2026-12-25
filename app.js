@@ -323,10 +323,40 @@ async function renderTour3D(){
   const floorMatBase=new THREE.MeshStandardMaterial({color:interiorSettings.floorFinish||'#d6d0c6',roughness:.58});
   roomRects.forEach(({r,x0,x1,z0,z1,floorY},i)=>{roomYOffset=floorY;const rw=Math.max(.2,x1-x0),rd=Math.max(.2,z1-z0);const tex=makeSurfaceTexture(THREE,'tile',interiorSettings.floorFinish||'#d6d0c6');tex.repeat.set(Math.max(1,rw/1.5),Math.max(1,rd/1.5));const fm=new THREE.MeshStandardMaterial({map:tex,roughness:.58});tourFloorMaterials.push(fm);loadTourMap(bv13FloorTextureSource,fm,Math.max(1,rw/1.5),Math.max(1,rd/1.5));box((x0+x1)/2,-.09,(z0+z1)/2,rw,.18,rd,fm,false);box((x0+x1)/2,wallH+.08,(z0+z1)/2,rw,.16,rd,trim,false);
    // Four wall sides with a doorway opening. Room boundaries remain walkable only where another room joins.
-   const doorSpec=(doorPlans[String(r._floor||0)]||[]).find(q=>q.roomId===r.id),gap=Math.min(1.22,Math.max(.76,(Number(doorSpec?.width)||3)*scale));
-   function wallX(z,side){const mid=(x0+x1)/2,door=mid;const left=door-gap/2-x0,right=x1-(door+gap/2);if(left>.08)box(x0+left/2,wallH/2,z,left,wallH,wallT,wallMat);if(right>.08)box(door+gap/2+right/2,wallH/2,z,right,wallH,wallT,wallMat);box(door,wallH-.13,z,gap,.26,wallT,wallMat);box(door-gap/2+.045,1.04,z,.07,2.08,.16,darkWood);box(door+gap/2-.045,1.04,z,.07,2.08,.16,darkWood);box(door-gap/2+.035,1.02,z+gap*.43,.06,2.04,gap,wood);box(door,2.08,z,gap,.08,.16,trim);}
-   function wallZ(x){const mid=(z0+z1)/2,door=mid,front=door-gap/2-z0,back=z1-(door+gap/2);if(front>.08)box(x,wallH/2,z0+front/2,wallT,wallH,front,wallMat);if(back>.08)box(x,wallH/2,door+gap/2+back/2,wallT,wallH,back,wallMat);box(x,wallH-.13,door,wallT,.26,gap,wallMat);box(x,1.04,door-gap/2+.045,.16,2.08,.07,darkWood);box(x,1.04,door+gap/2-.045,.16,2.08,.07,darkWood);box(x+gap*.43,1.02,door-gap/2+.035,gap,2.04,.06,wood);}
-   wallX(z0);wallX(z1);wallZ(x0);wallZ(x1);
+   const roomFloor=Number(r._floor)||0,roomIndex=Number(r._index??i)||0;
+   const doorSpec=(doorPlans[String(roomFloor)]||[]).find(q=>q.roomId===r.id);
+   const explicitGap=Math.min(1.22,Math.max(.76,(Number(doorSpec?.width)||3)*scale));
+   function wallX(z,side){
+    const neighbour=roomRects.find(q=>q.floor===roomFloor&&q.roomIndex!==roomIndex&&Math.abs((side==='top'?q.z1:q.z0)-z)<.06&&Math.min(x1,q.x1)-Math.max(x0,q.x0)>.9);
+    let opening=null;
+    if(doorSpec?.side===side)opening={center:(x0+x1)/2,gap:explicitGap};
+    else if(neighbour){const lo=Math.max(x0,neighbour.x0),hi=Math.min(x1,neighbour.x1);opening={center:(lo+hi)/2,gap:Math.min(.92,hi-lo-.12)};}
+    if(!opening||opening.gap<.65){box((x0+x1)/2,wallH/2,z,rw,wallH,wallT,wallMat);return;}
+    const door=opening.center,gap=opening.gap,left=door-gap/2-x0,right=x1-(door+gap/2);
+    if(left>.08)box(x0+left/2,wallH/2,z,left,wallH,wallT,wallMat);
+    if(right>.08)box(door+gap/2+right/2,wallH/2,z,right,wallH,wallT,wallMat);
+    box(door,wallH-.13,z,gap,.26,wallT,wallMat);
+    box(door-gap/2+.045,1.04,z,.07,2.08,.16,darkWood);box(door+gap/2-.045,1.04,z,.07,2.08,.16,darkWood);
+    // Show the door leaf swung open into the room, not blocking the walking opening.
+    const swing=side==='top'?1:-1;
+    box(door-gap/2+.045,1.02,z+swing*gap*.42,.06,2.04,gap*.84,wood);
+    box(door,2.08,z,gap,.08,.16,trim);
+   }
+   function wallZ(x,side){
+    const neighbour=roomRects.find(q=>q.floor===roomFloor&&q.roomIndex!==roomIndex&&Math.abs((side==='left'?q.x1:q.x0)-x)<.06&&Math.min(z1,q.z1)-Math.max(z0,q.z0)>.9);
+    let opening=null;
+    if(doorSpec?.side===side)opening={center:(z0+z1)/2,gap:explicitGap};
+    else if(neighbour){const lo=Math.max(z0,neighbour.z0),hi=Math.min(z1,neighbour.z1);opening={center:(lo+hi)/2,gap:Math.min(.92,hi-lo-.12)};}
+    if(!opening||opening.gap<.65){box(x,wallH/2,(z0+z1)/2,wallT,wallH,rd,wallMat);return;}
+    const door=opening.center,gap=opening.gap,front=door-gap/2-z0,back=z1-(door+gap/2);
+    if(front>.08)box(x,wallH/2,z0+front/2,wallT,wallH,front,wallMat);
+    if(back>.08)box(x,wallH/2,door+gap/2+back/2,wallT,wallH,back,wallMat);
+    box(x,wallH-.13,door,wallT,.26,gap,wallMat);
+    box(x,1.04,door-gap/2+.045,.16,2.08,.07,darkWood);box(x,1.04,door+gap/2-.045,.16,2.08,.07,darkWood);
+    const swing=side==='left'?1:-1;
+    box(x+swing*gap*.42,1.02,door-gap/2+.045,gap*.84,2.04,.06,wood);
+   }
+   wallX(z0,'top');wallX(z1,'bottom');wallZ(x0,'left');wallZ(x1,'right');
    // Basic room-specific furnishings, placed clear of the walking centre where possible.
    const nm=(r.name||'').toLowerCase(),cx=(x0+x1)/2,cz=(z0+z1)/2;
    if(nm.includes('bed')){box(cx,.34,cz-.25,Math.min(1.75,rw*.58),.48,Math.min(2.05,rd*.48),darkWood);box(cx,.62,cz-.25,Math.min(1.68,rw*.56),.12,Math.min(1.98,rd*.46),new THREE.MeshStandardMaterial({color:'#f0eee8',roughness:.95}));box(cx-.34,.72,cz-.85,.45,.08,.32,new THREE.MeshStandardMaterial({color:'#c7d5df'}));box(cx+.34,.72,cz-.85,.45,.08,.32,new THREE.MeshStandardMaterial({color:'#c7d5df'}));}
