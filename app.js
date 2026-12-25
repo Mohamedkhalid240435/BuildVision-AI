@@ -4,7 +4,7 @@ let rates=load(STORE.rates,defaultRates),quotes=load(STORE.quotes,[]),sceneApi=n
 function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v??structuredClone(fallback)}catch(e){return structuredClone(fallback)}}function save(k,v){localStorage.setItem(k,JSON.stringify(v))}function money(n){return '₹'+Math.round(n).toLocaleString('en-IN')}function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function msg(id,text,type='notice'){ $(id).innerHTML=`<div class="notice ${type}">${safe(text)}</div>` }
 // Navigation
  document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='studio'){syncPlanToStudio();generate();if(sceneApi)sceneApi.resize();}if(b.dataset.tab==='designer'){renderEditor(true);setTimeout(()=>roomSceneApi?.resize(),80)}if(b.dataset.tab==='architect'){renderInterior3D();setTimeout(()=>interiorSceneApi?.resize(),80)}}));
-function getDesign(){return {plotW:+$('plotW').value,plotL:+$('plotL').value,houseW:+$('houseW').value,houseL:+$('houseL').value,floors:+$('floors').value,bedrooms:+$('bedrooms').value,bathrooms:+$('bathrooms').value,roof:$('roof').value,wallColor:$('wallColor').value,trimColor:$('trimColor').value,facadeFinish:$('facadeFinish').value,windowStyle:$('windowStyle').value,balconyRailing:$('balconyRailing').value,balconySupport:$('balconySupport').value}}
+function getDesign(){return {plotW:+$('plotW').value,plotL:+$('plotL').value,houseW:+$('houseW').value,houseL:+$('houseL').value,floors:+$('floors').value,bedrooms:+$('bedrooms').value,bathrooms:+$('bathrooms').value,roof:$('roof').value,wallColor:$('wallColor').value,trimColor:$('trimColor').value}}
 function validDesign(d){return d.plotW>=10&&d.plotL>=10&&d.houseW>=10&&d.houseL>=10&&d.houseW<=d.plotW&&d.houseL<=d.plotL&&d.floors>=1&&d.floors<=3}
 function makePlan(d){const W=600,H=430,pad=35,scale=Math.min((W-pad*2)/d.houseW,(H-pad*2)/d.houseL),w=d.houseW*scale,h=d.houseL*scale,x=(W-w)/2,y=(H-h)/2;let rooms=[];let cols=2,rows=Math.ceil((d.bedrooms+2)/cols),cellW=w/cols,cellH=h/rows;let labels=['Living','Kitchen',...Array.from({length:d.bedrooms},(_,i)=>'Bedroom '+(i+1)),'Bath','Utility'];let idx=0;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(idx>=labels.length)continue;let rx=x+c*cellW,ry=y+r*cellH;rooms.push(`<rect x="${rx}" y="${ry}" width="${cellW}" height="${cellH}" fill="${idx===0?'#dbeafe':idx===1?'#fef3c7':'#f1f5f9'}" stroke="#475569" stroke-width="2"/><text x="${rx+cellW/2}" y="${ry+cellH/2}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.min(14,cellW/7)}" fill="#1e293b">${safe(labels[idx++])}</text>`)}return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Conceptual floor plan"><rect x="${x-9}" y="${y-9}" width="${w+18}" height="${h+18}" fill="#fff" stroke="#1e293b" stroke-width="5"/>${rooms.join('')}<text x="${W/2}" y="22" text-anchor="middle" font-size="14" fill="#475569">Concept layout · ${d.houseW} ft × ${d.houseL} ft</text><text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="11" fill="#64748b">Illustrative only — room sizes and circulation need professional design</text></svg>`}
 async function build3D(d){
@@ -30,7 +30,7 @@ async function build3D(d){
   const group=new THREE.Group();scene.add(group);
   const w=d.houseW*.3,dep=d.houseL*.3,floorH=3.15,wallH=2.85,totalH=floorH*d.floors,front=dep/2;
   const mat=(color,rough=.82,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-  const plaster=mat(d.wallColor,d.facadeFinish==='sand'?.98:.9),trim=mat(d.trimColor,.58),concrete=mat('#b9b7b0',.94),dark=mat('#293746',.62),wood=mat('#805333',.58),frameMat=mat(d.windowStyle==='wood'?'#765033':d.windowStyle==='black'?'#171d26':d.trimColor,.48,.35),stone=mat('#a79e91',.96),glass=new THREE.MeshPhysicalMaterial({color:'#9bc9df',metalness:.08,roughness:.12,transmission:.12,transparent:true,opacity:.82,thickness:.12,clearcoat:1});
+  const plaster=mat(d.wallColor,.9),trim=mat(d.trimColor,.58),concrete=mat('#b9b7b0',.94),dark=mat('#293746',.62),wood=mat('#805333',.58),glass=new THREE.MeshPhysicalMaterial({color:'#9bc9df',metalness:.08,roughness:.12,transmission:.12,transparent:true,opacity:.82,thickness:.12,clearcoat:1});
   function box(x,y,z,sx,sy,sz,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.025,sx),Math.max(.025,sy),Math.max(.025,sz)),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;group.add(o);return o}
   function cylinder(x,y,z,r1,r2,h,m,segments=10){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
   // Ground, plot apron and driveway
@@ -40,28 +40,24 @@ async function build3D(d){
   // Main floor slabs and structural corner piers
   for(let level=0;level<d.floors;level++){
    const base=level*floorH;
-   box(0,base+.04,0,w+.18,.22,dep+.18,concrete);
+   const floorFeature=floorFeatures[String(level)]||{};if(floorFeature.void&&level>0){const holeW=Math.min(w*.88,(floorFeature.balconyWidth||12)*.3),holeD=Math.min(dep*.42,(floorFeature.voidDepth||6)*.3),lowerFeature=floorFeatures[String(level-1)]||{},voidPos=lowerFeature.balconyPosition||floorFeature.balconyPosition||'center',holeX=voidPos==='left'?-w*.25:voidPos==='right'?w*.25:0,leftW=holeX-holeW/2+w/2,rightW=w/2-(holeX+holeW/2);if(leftW>.05)box(-w/2+leftW/2,base+.04,0,leftW,.22,dep+.18,concrete);if(rightW>.05)box(w/2-rightW/2,base+.04,0,rightW,.22,dep+.18,concrete);box(holeX,base+.04,-holeD/2,Math.max(.1,holeW),.22,Math.max(.1,dep-holeD),concrete);}else{box(0,base+.04,0,w+.18,.22,dep+.18,concrete);}
    // rear and side walls; front facade built in segments to leave real openings
    box(0,base+wallH/2,-front, w,wallH,.18,plaster);
    box(-w/2,base+wallH/2,0,.18,wallH,dep,plaster);
    box(w/2,base+wallH/2,0,.18,wallH,dep,plaster);
-   // Front facade is assembled from wall sections around actual door/window openings.
+   // Front facade: door opening at centre on ground floor; windows on both sides
    const doorW=level===0?Math.min(1.25,w*.16):0;
-   const winW=Math.min(2.35,w*.24),winH=1.42,winY=base+1.72;
-   const openings=[-w*.42,w*.42];
-   const openingSpecs=[...openings.map(cx=>({cx,width:winW,bottom:1.02,top:2.52}))];
-   if(level===0)openingSpecs.push({cx:0,width:doorW,bottom:0,top:2.26});
-   else openingSpecs.push({cx:0,width:Math.min(5.8,w*.56),bottom:.86,top:2.58});
-   const sorted=openingSpecs.slice().sort((a,b)=>(a.cx-a.width/2)-(b.cx-b.width/2));
-   const merged=[];sorted.forEach(o=>{const left=o.cx-o.width/2,right=o.cx+o.width/2,last=merged[merged.length-1];if(last&&left<last.right){last.right=Math.max(last.right,right);last.bottom=Math.min(last.bottom,o.bottom);last.top=Math.max(last.top,o.top)}else merged.push({left,right,bottom:o.bottom,top:o.top})});
-   let cursor=-w/2;merged.forEach(o=>{if(o.left>cursor)box((cursor+o.left)/2,base+wallH/2,front,o.left-cursor,wallH,.18,plaster);if(o.bottom>0)box((o.left+o.right)/2,base+o.bottom/2,front,o.right-o.left,o.bottom,.18,plaster);if(o.top<wallH)box((o.left+o.right)/2,base+(o.top+wallH)/2,front,o.right-o.left,wallH-o.top,.18,plaster);cursor=Math.max(cursor,o.right)});if(cursor<w/2)box((cursor+w/2)/2,base+wallH/2,front,w/2-cursor,wallH,.18,plaster);
+   const winW=Math.min(2.35,w*.24),winH=1.42,winY=base+1.72,doorX=level===0?0:null;
+   const openings=[-w*.29,w*.29];
    openings.forEach((cx)=>{
-    const ow=winW,sill=base+1.02;
-    // Recessed aluminium/wood-look frame, glazing and projecting sill.
-    box(cx,winY,front+.035,ow+.14,winH+.14,.10,frameMat);
+    const ow=winW, sill=base+1.02, top=base+2.52;
+    box(cx,base+(sill-base)/2,front,ow,.18,.2,plaster);
+    box(cx,base+(wallH-(top-base))/2+((top-base)/2),front,ow,.28,.2,plaster);
+    // recessed window frame and glass
+    box(cx,winY,front+.035,ow+.14,winH+.14,.10,trim);
     box(cx,winY,front+.095,ow-.12,winH-.12,.035,glass,false);
-    box(cx,winY,front+.13,.055,winH-.12,.045,frameMat);
-    box(cx,winY,front+.13,ow-.12,.055,.045,frameMat);
+    box(cx,winY,front+.13,.055,winH-.12,.045,trim);
+    box(cx,winY,front+.13,ow-.12,.055,.045,trim);
     box(cx,sill,front+.16,ow+.28,.12,.28,concrete);
    });
    if(level===0){
@@ -71,61 +67,27 @@ async function build3D(d){
     cylinder(doorW*.34,1.05,front+.25,.045,.045,.045,mat('#d5b36e',.25,.7));
    } else {
     // Upper-floor wide sliding door with balcony glazing
-    const bw=Math.min(5.8,w*.56);
-    box(0,winY,front+.04,bw+.16,1.9,.1,trim);box(0,winY,front+.105,bw,1.72,.035,glass,false);
-    box(0,winY,front+.14,.045,1.72,.035,trim);
+    const ff=floorFeatures[String(level)]||{};const doorCenter=ff.balconyPosition==='left'?-w*.25:ff.balconyPosition==='right'?w*.25:0;const bw=Math.min(5.8,w*.56);
+    box(doorCenter,winY,front+.04,bw+.16,1.9,.1,trim);box(doorCenter,winY,front+.105,bw,1.72,.035,glass,false);
+    box(doorCenter,winY,front+.14,.045,1.72,.035,trim);
    }
    // Side elevation windows on both sides
    [-1,1].forEach(side=>[-dep*.24,dep*.24].forEach(z=>{
-    box(side*(w/2+.035),base+1.72,z,.10,1.42,2.05,frameMat);
+    box(side*(w/2+.035),base+1.72,z,.10,1.42,2.05,trim);
     box(side*(w/2+.095),base+1.72,z,.035,1.25,1.87,glass,false);
-    box(side*(w/2+.13),base+1.72,z,.04,1.25,.045,frameMat);
+    box(side*(w/2+.13),base+1.72,z,.04,1.25,.045,trim);
    }));
    // Horizontal facade bands and corner pilasters
    box(0,base+wallH-.06,front+.04,w,.12,.32,trim);
    [-1,1].forEach(s=>box(s*(w/2-.12),base+wallH/2,front+.08,.22,wallH,.22,trim));
-   if(d.facadeFinish==='stone'){box(-w*.31,base+1.48,front+.12,w*.19,2.75,.10,stone);box(w*.31,base+1.48,front+.12,w*.19,2.75,.10,stone);}
-   if(d.facadeFinish==='wood'){box(-w*.31,base+1.48,front+.12,w*.19,2.75,.10,wood);box(w*.31,base+1.48,front+.12,w*.19,2.75,.10,wood);for(let j=0;j<8;j++){box(-w*.31-w*.085+j*w*.024,base+1.48,front+.18,.025,2.65,.025,trim);box(w*.31-w*.085+j*w*.024,base+1.48,front+.18,.025,2.65,.025,trim);}}
   }
   // Roof terrace slab and parapet wall
   box(0,totalH+.08,0,w+.55,.22,dep+.55,concrete);
   const parapet=.85;box(0,totalH+.22+parapet/2,-front-.16,w+.55,parapet,.18,plaster);box(-w/2-.16,totalH+.22+parapet/2,0,.18,parapet,dep+.55,plaster);box(w/2+.16,totalH+.22+parapet/2,0,.18,parapet,dep+.55,plaster);
-  // Version 0.8: build exterior balconies from actual Balcony rooms in the shared 2D floor-plan data.
-  const balconyRooms=Object.entries(floorPlans||{}).flatMap(([floorKey,rooms])=>(rooms||[]).filter(r=>String(r.name||'').toLowerCase().includes('balcony')).map(r=>({...r,floor:Math.max(0,Math.min(d.floors-1,Number(floorKey)||0))})));
-  const railMode=d.balconyRailing||'glass', supportMode=d.balconySupport||'cantilever';
-  const railGlass=new THREE.MeshPhysicalMaterial({color:'#b9dbe8',roughness:.12,metalness:.05,transparent:true,opacity:.42,transmission:.25,thickness:.06});
-  const railMetal=mat('#283747',.32,.72), railConcrete=mat(d.wallColor,.9);
-  function addRailRun(axis,centerX,centerZ,length,y,outerSide){
-    const isX=axis==='x', railMat=railMode==='glass'?railGlass:railMode==='metal'?railMetal:railConcrete;
-    const railH=railMode==='concrete'?.92:1.05, baseY=y+.22;
-    if(railMode==='concrete'){ if(isX)box(centerX,baseY+railH/2,centerZ,length,railH,.14,railMat);else box(centerX,baseY+railH/2,centerZ,.14,railH,length,railMat); return; }
-    if(isX){box(centerX,baseY+railH,centerZ,length,.065,.07,railMetal);box(centerX,baseY+.06,centerZ,length,.055,.07,railMetal);const count=Math.max(2,Math.ceil(length/.75));for(let i=0;i<=count;i++){const q=-length/2+length*i/count;box(centerX+q,baseY+railH/2,centerZ,.045,railH,.055,railMetal);}if(railMode==='glass')box(centerX,baseY+railH/2,centerZ,length-.12,railH-.12,.035,railGlass,false);}
-    else {box(centerX,baseY+railH,centerZ,.07,.065,length,railMetal);box(centerX,baseY+.06,centerZ,.07,.055,length,railMetal);const count=Math.max(2,Math.ceil(length/.75));for(let i=0;i<=count;i++){const q=-length/2+length*i/count;box(centerX,baseY+railH/2,centerZ+q,.055,railH,.045,railMetal);}if(railMode==='glass')box(centerX,baseY+railH/2,centerZ,.035,railH-.12,length-.12,railGlass,false);}
-  }
-  balconyRooms.forEach(r=>{
-    const floorY=r.floor*floorH, rx=r.x, rz=r.y, rw=r.w, rd=r.h;
-    const edge=[{side:'front',dist:Math.abs(d.houseL-(rz+rd))},{side:'rear',dist:Math.abs(rz)},{side:'left',dist:Math.abs(rx)},{side:'right',dist:Math.abs(d.houseW-(rx+rw))}].sort((a,b)=>a.dist-b.dist)[0].side;
-    const proj=Math.max(2,Math.min(8,Math.max(rw,rd)*.3));
-    let cx=0,cz=0,sx=0,sz=0,outerX=0,outerZ=0;
-    if(edge==='front'||edge==='rear'){
-      cx=-w/2+(rx+rw/2)*.3;cz=edge==='front'?front+proj/2:-front-proj/2;sx=rw*.3;sz=proj;outerX=cx;outerZ=edge==='front'?front+proj: -front-proj;
-      box(cx,floorY+.12,cz,sx,.24,sz,concrete);
-      addRailRun('x',cx,outerZ,sx,floorY,0);
-      addRailRun('z',cx-sx/2,cz,proj,floorY,0);addRailRun('z',cx+sx/2,cz,proj,floorY,0);
-      if(supportMode==='columns'){[-.42,.42].forEach(q=>box(cx+sx*q,floorY/2,outerZ,.22,Math.max(.3,floorY),.22,concrete));}
-      // Sliding balcony door and frame are centred on the balcony's plan position.
-      box(cx,floorY+1.55,edge==='front'?front+.035:-front-.035,Math.min(sx*.82,3.2),2.15,.12,frameMat);
-      box(cx,floorY+1.55,edge==='front'?front+.105:-front-.105,Math.min(sx*.82,3.05),1.98,.035,glass,false);
-      box(cx,floorY+1.55,edge==='front'?front+.14:-front-.14,.045,1.98,.04,frameMat);
-    }else{
-      cx=edge==='right'?w/2+proj/2:-w/2-proj/2;cz=-dep/2+(rz+rd/2)*.3;sx=proj;sz=rd*.3;outerX=edge==='right'?w/2+proj:-w/2-proj;outerZ=cz;
-      box(cx,floorY+.12,cz,sx,.24,sz,concrete);
-      addRailRun('z',outerX,cz,sz,floorY,0);addRailRun('x',cx,cz-sz/2,proj,floorY,0);addRailRun('x',cx,cz+sz/2,proj,floorY,0);
-      if(supportMode==='columns'){[-.42,.42].forEach(q=>box(outerX,floorY/2,cz+sz*q,.22,Math.max(.3,floorY),.22,concrete));}
-    }
-    // Small underside fascia gives the slab a convincing finished edge.
-    if(edge==='front'||edge==='rear')box(cx,floorY+.015,outerZ,sx,.12,.16,trim);else box(outerX,floorY+.015,cz,.16,.12,sz,trim);
-  });
+  // Floor-specific balconies: slab, side returns and glass/metal balustrade.
+  Object.entries(floorFeatures).forEach(([floorKey,ff])=>{const level=+floorKey;if(!ff.balcony||level<1||level>=d.floors)return;const bw=Math.min(w*.9,(ff.balconyWidth||12)*.3),bd=Math.min(4.5,(ff.balconyDepth||5)*.3),bx=ff.balconyPosition==='left'?-w/2+bw/2:ff.balconyPosition==='right'?w/2-bw/2:0,by=level*floorH+.18,bz=front+bd/2;box(bx,by,bz,bw,.22,bd,concrete);const railZ=front+bd-.04,railY=by+.95;box(bx,railY,railZ,bw,.07,.07,dark);for(let i=0;i<=Math.max(4,Math.round(bw/.28));i++){const px=bx-bw/2+bw*i/Math.max(4,Math.round(bw/.28));box(px,by+.49,railZ,.035,.95,.035,dark)}[-1,1].forEach(side=>{const sx=bx+side*bw/2;box(sx,railY,front+bd/2,.07,.07,bd,dark);for(let j=0;j<=4;j++)box(sx,by+.49,front+bd*j/4,.035,.95,.035,dark)});});
+  // Open-to-below void: a visible guardrail around the upper-floor opening.
+  Object.entries(floorFeatures).forEach(([floorKey,ff])=>{const level=+floorKey;if(!ff.void||level<1||level>=d.floors)return;const holeW=Math.min(w*.88,(ff.balconyWidth||12)*.3),holeD=Math.min(dep*.42,(ff.voidDepth||6)*.3),lowerFeature=floorFeatures[String(level-1)]||{},voidPos=lowerFeature.balconyPosition||ff.balconyPosition||'center',holeX=voidPos==='left'?-w*.25:voidPos==='right'?w*.25:0,hz=front-holeD;const railY=level*floorH+.72;box(holeX,railY,hz,holeW,.06,.06,dark);[-1,1].forEach(side=>box(holeX+side*holeW/2,railY,front-holeD/2,.06,.06,holeD,dark));for(let i=0;i<=10;i++){const px=holeX-holeW/2+holeW*i/10;box(px,level*floorH+.36,hz,.035,.72,.035,dark)}[-1,1].forEach(side=>{const px=holeX+side*holeW/2;for(let j=0;j<=4;j++)box(px,level*floorH+.36,front-holeD+j*holeD/4,.035,.72,.035,dark)})});
   // Roof styling: sloped roof is a pitched pair, flat roof gets a pergola feature
   if(d.roof==='sloped'){
    const roofMat=mat('#4b5664',.7);const a=box(0,totalH+1.02,-dep*.22,w+.9,.18,dep*.62,roofMat);a.rotation.x=-.30;const b=box(0,totalH+1.02,dep*.22,w+.9,.18,dep*.62,roofMat);b.rotation.x=.30;
@@ -133,10 +95,6 @@ async function build3D(d){
    for(let i=-2;i<=2;i++){box(i*w*.17,totalH+1.12,-front*.55,.12,.12,dep*.68,wood);box(i*w*.17,totalH+1.12,front*.55,.12,.12,dep*.68,wood)}
    for(let z=-2;z<=2;z++){box(-w*.42,totalH+1.12,z*dep*.16,.12,.12,.12,wood);box(w*.42,totalH+1.12,z*dep*.16,.12,.12,.12,wood)}
   }
-  // Roof fascia, drip edge and corner downpipes improve the architectural silhouette.
-  box(0,totalH+.23,front+.22,w+.68,.16,.18,trim);
-  box(0,totalH+.23,-front-.22,w+.68,.16,.18,trim);
-  [-1,1].forEach(side=>{box(side*(w/2+.28),totalH*.5,front+.12,.075,totalH,.075,dark);box(side*(w/2+.28),totalH*.5,-front-.12,.075,totalH,.075,dark)});
   // Entry steps, paved path and garden beds
   for(let i=0;i<3;i++)box(0,.10+i*.055,front+1.0+i*.48,Math.min(3.5,w*.38),.16,1.0,concrete);
   box(0,-.005,front+4.4,Math.min(4.2,w*.5),.08,4.2,mat('#b8b4a9',.95),false);
@@ -151,15 +109,20 @@ async function build3D(d){
   // Camera framing and premium render controls
   camera.position.set(w*1.85,totalH*1.65+10,dep*2.45);controls.update();
   let raf;function animate(){raf=requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
-  sceneApi={renderer,camera,controls,stop(){cancelAnimationFrame(raf);env.dispose()},resize(){const ww=host.clientWidth;if(!ww)return;camera.aspect=ww/height;camera.updateProjectionMatrix();renderer.setSize(ww,height)},reset(){camera.position.set(w*1.85,totalH*1.65+10,dep*2.45);controls.target.set(0,Math.max(2,d.floors*1.45),0);controls.update()},view(side){const dist=Math.max(w,dep)*2.35+8,target=new THREE.Vector3(0,totalH*.48,0);const positions={front:[0,totalH*.7,dist],right:[dist*.95,totalH*.65,0],rear:[0,totalH*.7,-dist],left:[-dist*.95,totalH*.65,0],top:[.01,dist*1.15,.01]};const q=positions[side]||positions.front;camera.position.set(...q);controls.target.copy(target);controls.update()}};
+  sceneApi={renderer,camera,controls,stop(){cancelAnimationFrame(raf);env.dispose()},resize(){const ww=host.clientWidth;if(!ww)return;camera.aspect=ww/height;camera.updateProjectionMatrix();renderer.setSize(ww,height)},reset(){camera.position.set(w*1.85,totalH*1.65+10,dep*2.45);controls.target.set(0,Math.max(2,d.floors*1.45),0);controls.update()}};
   window.addEventListener('resize',sceneApi.resize,{passive:true});
  }catch(err){console.error(err);host.innerHTML='<div class="empty">The realistic 3D model could not load. Check internet access and WebGL support.</div>'}
 }
-function generate(){const d=getDesign();if(!validDesign(d)){msg('studioMessage','Please check dimensions. House width and depth must fit inside the plot, and all dimensions must be at least 10 ft.','error');return}const plot=d.plotW*d.plotL,foot=d.houseW*d.houseL,built=foot*d.floors;$('plotArea').textContent=plot.toLocaleString('en-IN');$('builtArea').textContent=built.toLocaleString('en-IN');$('floorCount').textContent=d.floors;$('floorPlan').innerHTML=makePlan(d);$('builtSqft').value=built;build3D(d);msg('studioMessage','Version 0.8 exterior generated. Balcony rooms on the shared floor plan now create matching 3D balcony slabs, railings and doors.','success')}
-$('generate').addEventListener('click',generate);$('resetCamera').addEventListener('click',()=>sceneApi?.reset());document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>sceneApi?.view(b.dataset.camera))); $('saveDesign').addEventListener('click',()=>{const d=getDesign();if(!validDesign(d)){msg('studioMessage','Correct the dimensions before saving.','error');return}save(STORE.design,d);msg('studioMessage','Design saved in this browser.','success')});$('loadDesign').addEventListener('click',()=>{const d=load(STORE.design,null);if(!d){msg('studioMessage','No saved design found on this browser.','warning');return}Object.entries(d).forEach(([k,v])=>{const el=$(''+k);if(el)el.value=v});generate()});
+function generate(){const d=getDesign();if(!validDesign(d)){msg('studioMessage','Please check dimensions. House width and depth must fit inside the plot, and all dimensions must be at least 10 ft.','error');return}const plot=d.plotW*d.plotL,foot=d.houseW*d.houseL,built=foot*d.floors;$('plotArea').textContent=plot.toLocaleString('en-IN');$('builtArea').textContent=built.toLocaleString('en-IN');$('floorCount').textContent=d.floors;$('floorPlan').innerHTML=makePlan(d);$('builtSqft').value=built;build3D(d);msg('studioMessage','Your conceptual 2D and 3D previews have been generated. You can customise colours and generate again.','success')}
+$('generate').addEventListener('click',generate);$('resetCamera').addEventListener('click',()=>sceneApi?.reset());$('saveDesign').addEventListener('click',()=>{const d=getDesign();if(!validDesign(d)){msg('studioMessage','Correct the dimensions before saving.','error');return}save(STORE.design,d);msg('studioMessage','Design saved in this browser.','success')});$('loadDesign').addEventListener('click',()=>{const d=load(STORE.design,null);if(!d){msg('studioMessage','No saved design found on this browser.','warning');return}Object.entries(d).forEach(([k,v])=>{const el=$(''+k);if(el)el.value=v});generate()});
 // VERSION 0.4 — editable room layout engine (stored separately to preserve v0.3 data)
 const ROOM_STORE='bv04_floorplans_v1';
 let floorPlans=load(ROOM_STORE,{}), selectedRoomId=null, roomSceneApi=null, dragState=null;
+const FEATURE_STORE='bv07_floor_features';let floorFeatures=load(FEATURE_STORE,{});
+function currentFloorFeatures(){return floorFeatures[activeFloorKey()]||{balcony:false,balconyWidth:12,balconyDepth:5,balconyPosition:'center',void:false,voidDepth:6}}
+function fillFloorFeatures(){const f=currentFloorFeatures();$('balconyEnabled').checked=!!f.balcony;$('balconyWidth').value=f.balconyWidth||12;$('balconyDepth').value=f.balconyDepth||5;$('balconyPosition').value=f.balconyPosition||'center';$('voidEnabled').checked=!!f.void;$('voidDepth').value=f.voidDepth||6}
+function applyFloorFeatures(){const k=activeFloorKey(),w=+$('designWidth').value||24,bw=Math.max(3,Math.min(w,+$('balconyWidth').value||12)),bd=Math.max(3,Math.min(15,+$('balconyDepth').value||5)),vd=Math.max(3,Math.min(15,+$('voidDepth').value||6));floorFeatures[k]={balcony:$('balconyEnabled').checked,balconyWidth:bw,balconyDepth:bd,balconyPosition:$('balconyPosition').value,void:$('voidEnabled').checked,voidDepth:vd};save(FEATURE_STORE,floorFeatures);save('bv07_shared_house_model',{width:+$('designWidth').value||24,depth:+$('designDepth').value||30,floors:+$('floors').value||1,floorPlans,floorFeatures});renderEditor(false);syncPlanToStudio({refreshExterior:true});msg('featureMessage','Balcony and open-to-below settings saved for '+$('designFloor').selectedOptions[0].text+'. The 3D exterior will use these floor-specific features.','success')}
+$('applyFloorFeatures').addEventListener('click',applyFloorFeatures);
 const roomPalette={'Bedroom':'#dbeafe','Living':'#fef3c7','Kitchen':'#dcfce7','Dining':'#ffedd5','Bathroom':'#e0f2fe','Utility':'#e2e8f0','Study':'#ede9fe','Pooja':'#fce7f3','Balcony':'#d1fae5','Staircase':'#e5e7eb'};
 const INTERIOR_STORE='bv05_interior_settings';const defaultInterior={wallThickness:6,ceilingHeight:10,interiorWall:'#f1eadc',floorFinish:'#d9d5ce',showDoors:'yes',showWindows:'yes',showFurniture:'yes',lightingMode:'day'};let interiorSettings=load(INTERIOR_STORE,defaultInterior),interiorSceneApi=null;
 function readInterior(){return {wallThickness:+$('wallThickness').value||6,ceilingHeight:Math.max(8,Math.min(14,+$('ceilingHeight').value||10)),interiorWall:$('interiorWall').value,floorFinish:$('floorFinish').value,showDoors:$('showDoors').value,showWindows:$('showWindows').value,showFurniture:$('showFurniture').value,lightingMode:$('lightingMode').value}}
@@ -173,20 +136,20 @@ function syncPlanToStudio({refreshExterior=false}={}){
  const w=Math.max(10,+$('designWidth').value||24),d=Math.max(10,+$('designDepth').value||30);
  $('houseW').value=w;$('houseL').value=d;
  $('builtSqft').value=Math.round(w*d*(+$('floors').value||1));
- save('bv07_shared_house_model',{width:w,depth:d,floors:+$('floors').value||1,floorPlans});
+ save('bv07_shared_house_model',{width:w,depth:d,floors:+$('floors').value||1,floorPlans,floorFeatures});
  if(refreshExterior&&$('studio').classList.contains('active'))generate();
  if($('architect').classList.contains('active'))renderInterior3D();
 }
 function selectedRoom(){return roomList().find(r=>r.id===selectedRoomId)||null}
-function renderEditor(update3d=true){const w=Math.max(10,+$('designWidth').value||24),d=Math.max(10,+$('designDepth').value||30),rooms=ensureRooms(),overlapIds=new Set(),W=700,H=520,pad=42,scale=Math.min((W-pad*2)/w,(H-pad*2)/d),ox=(W-w*scale)/2,oy=(H-d*scale)/2;for(let i=0;i<rooms.length;i++)for(let j=i+1;j<rooms.length;j++){const a=rooms[i],b=rooms[j];if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0.1&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>0.1){overlapIds.add(a.id);overlapIds.add(b.id)}}let out=`<svg id="roomSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Editable room layout"><defs><pattern id="planGrid" width="${scale}" height="${scale}" patternUnits="userSpaceOnUse"><path d="M ${scale} 0 L 0 0 0 ${scale}" fill="none" stroke="#dbe3ef" stroke-width="1"/></pattern></defs><rect width="${W}" height="${H}" fill="#f8fafc"/><rect x="${ox}" y="${oy}" width="${w*scale}" height="${d*scale}" fill="url(#planGrid)" stroke="#0f172a" stroke-width="5"/>`;
-rooms.forEach(r=>{const x=ox+r.x*scale,y=oy+r.y*scale,rw=r.w*scale,rh=r.h*scale,sel=r.id===selectedRoomId;out+=`<g data-room="${safe(r.id)}"><rect class="room-shape ${sel?'selected':''} ${overlapIds.has(r.id)?'overlap':''}" x="${x}" y="${y}" width="${rw}" height="${rh}" rx="2" fill="${r.color}" data-room="${safe(r.id)}"/><text class="room-label" x="${x+rw/2}" y="${y+rh/2-4}" text-anchor="middle">${safe(r.name)}</text><text class="room-dims" x="${x+rw/2}" y="${y+rh/2+12}" text-anchor="middle">${r.w} × ${r.h} ft</text>${sel?`<rect class="resize-handle" data-resize="${safe(r.id)}" x="${x+rw-7}" y="${y+rh-7}" width="14" height="14" rx="2"/>`:''}</g>`});out+=`<text x="${W/2}" y="22" text-anchor="middle" font-size="14" fill="#334155">${w} ft × ${d} ft · ${$('designFloor').selectedOptions[0].text}</text><text x="${W/2}" y="${H-12}" text-anchor="middle" font-size="11" fill="#64748b">North / entry orientation can be configured in a future release</text></svg>`;$('editorPlan').innerHTML=out;$('roomCount').textContent=rooms.length;$('floorArea').textContent=(w*d).toLocaleString('en-IN');$('usedArea').textContent=rooms.reduce((a,r)=>a+r.w*r.h,0).toLocaleString('en-IN');$('layoutChecks').innerHTML=overlapIds.size?'<span style="color:#b91c1c;font-weight:700">Warning: Some rooms overlap. Move or resize the red-outlined rooms.</span>':'<span style="color:#15803d;font-weight:700">No room overlaps detected. Check circulation, doors and wall thickness with your architect.</span>';const r=selectedRoom();$('roomName').value=r?.name||'';$('roomWidth').value=r?.w||'';$('roomDepth').value=r?.h||'';$('roomColor').value=r?.color||'#dbeafe';bindPlanPointer(ox,oy,scale,w,d);if(update3d){syncPlanToStudio({refreshExterior:true});renderRoom3D(w,d,rooms)}}
+function renderEditor(update3d=true){fillFloorFeatures();const w=Math.max(10,+$('designWidth').value||24),d=Math.max(10,+$('designDepth').value||30),rooms=ensureRooms(),overlapIds=new Set(),W=700,H=650,pad=42,scale=Math.min((W-pad*2)/w,(H-pad*2)/d),ox=(W-w*scale)/2,oy=(H-d*scale)/2;for(let i=0;i<rooms.length;i++)for(let j=i+1;j<rooms.length;j++){const a=rooms[i],b=rooms[j];if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>0.1&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>0.1){overlapIds.add(a.id);overlapIds.add(b.id)}}let out=`<svg id="roomSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Editable room layout"><defs><pattern id="planGrid" width="${scale}" height="${scale}" patternUnits="userSpaceOnUse"><path d="M ${scale} 0 L 0 0 0 ${scale}" fill="none" stroke="#dbe3ef" stroke-width="1"/></pattern></defs><rect width="${W}" height="${H}" fill="#f8fafc"/><rect x="${ox}" y="${oy}" width="${w*scale}" height="${d*scale}" fill="url(#planGrid)" stroke="#0f172a" stroke-width="5"/>`;
+const ff=currentFloorFeatures();if(ff.void){const vw=Math.min(ff.balconyWidth||12,w)*scale,vh=Math.min(ff.voidDepth||6,d)*scale,vx=ox+(w*scale-vw)/2,vy=oy+d*scale-vh;out+=`<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#fff7ed" stroke="#ea580c" stroke-width="3" stroke-dasharray="8 5"/><text x="${vx+vw/2}" y="${vy+vh/2}" text-anchor="middle" dominant-baseline="middle" font-size="13" fill="#c2410c">OPEN TO BELOW</text>`}if(ff.balcony){const bw=Math.min(ff.balconyWidth||12,w)*scale,bd=(ff.balconyDepth||5)*scale,bx=ff.balconyPosition==='left'?ox:ff.balconyPosition==='right'?ox+w*scale-bw:ox+(w*scale-bw)/2,by=oy+d*scale;out+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bd}" fill="#bbf7d0" stroke="#15803d" stroke-width="3"/><text x="${bx+bw/2}" y="${by+bd/2}" text-anchor="middle" dominant-baseline="middle" font-size="13" fill="#166534">BALCONY</text>`}rooms.forEach(r=>{const x=ox+r.x*scale,y=oy+r.y*scale,rw=r.w*scale,rh=r.h*scale,sel=r.id===selectedRoomId;out+=`<g data-room="${safe(r.id)}"><rect class="room-shape ${sel?'selected':''} ${overlapIds.has(r.id)?'overlap':''}" x="${x}" y="${y}" width="${rw}" height="${rh}" rx="2" fill="${r.color}" data-room="${safe(r.id)}"/><text class="room-label" x="${x+rw/2}" y="${y+rh/2-4}" text-anchor="middle">${safe(r.name)}</text><text class="room-dims" x="${x+rw/2}" y="${y+rh/2+12}" text-anchor="middle">${r.w} × ${r.h} ft</text>${sel?`<rect class="resize-handle" data-resize="${safe(r.id)}" x="${x+rw-7}" y="${y+rh-7}" width="14" height="14" rx="2"/>`:''}</g>`});out+=`<text x="${W/2}" y="22" text-anchor="middle" font-size="14" fill="#334155">${w} ft × ${d} ft · ${$('designFloor').selectedOptions[0].text}</text><text x="${W/2}" y="${H-12}" text-anchor="middle" font-size="11" fill="#64748b">North / entry orientation can be configured in a future release</text></svg>`;$('editorPlan').innerHTML=out;$('roomCount').textContent=rooms.length;$('floorArea').textContent=(w*d).toLocaleString('en-IN');$('usedArea').textContent=rooms.reduce((a,r)=>a+r.w*r.h,0).toLocaleString('en-IN');$('layoutChecks').innerHTML=overlapIds.size?'<span style="color:#b91c1c;font-weight:700">Warning: Some rooms overlap. Move or resize the red-outlined rooms.</span>':'<span style="color:#15803d;font-weight:700">No room overlaps detected. Check circulation, doors and wall thickness with your architect.</span>';const r=selectedRoom();$('roomName').value=r?.name||'';$('roomWidth').value=r?.w||'';$('roomDepth').value=r?.h||'';$('roomColor').value=r?.color||'#dbeafe';bindPlanPointer(ox,oy,scale,w,d);if(update3d){syncPlanToStudio({refreshExterior:true});renderRoom3D(w,d,rooms)}}
 function svgPoint(evt){const svg=$('roomSvg'),pt=svg.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
 function bindPlanPointer(ox,oy,scale,boundW,boundH){const svg=$('roomSvg');if(!svg)return;svg.addEventListener('pointerdown',e=>{const hit=e.target.closest('[data-room],[data-resize]');if(!hit)return;const id=hit.getAttribute('data-room')||hit.getAttribute('data-resize'),r=roomList().find(x=>x.id===id);if(!r)return;selectedRoomId=id;const p=svgPoint(e);dragState={id,mode:hit.hasAttribute('data-resize')?'resize':'move',startX:p.x,startY:p.y,x:r.x,y:r.y,w:r.w,h:r.h,scale,boundW,boundH};$('roomName').value=r.name;$('roomWidth').value=r.w;$('roomDepth').value=r.h;$('roomColor').value=r.color;const shape=svg.querySelector(`[data-room="${CSS.escape(id)}"] .room-shape`);if(shape)shape.classList.add('selected');});}
 document.addEventListener('pointermove',e=>{if(!dragState)return;const p=svgPoint(e),r=roomList().find(x=>x.id===dragState.id);if(!r)return;const dx=(p.x-dragState.startX)/dragState.scale,dy=(p.y-dragState.startY)/dragState.scale;if(dragState.mode==='move'){r.x=Math.max(0,Math.min(dragState.boundW-r.w,Math.round((dragState.x+dx)*2)/2));r.y=Math.max(0,Math.min(dragState.boundH-r.h,Math.round((dragState.y+dy)*2)/2))}else{r.w=Math.max(3,Math.min(dragState.boundW-r.x,Math.round((dragState.w+dx)*2)/2));r.h=Math.max(3,Math.min(dragState.boundH-r.y,Math.round((dragState.h+dy)*2)/2))}renderEditor(false)});
 document.addEventListener('pointerup',()=>{if(dragState){dragState=null;persistRooms();renderEditor(true)}});
 $('syncHouseSize').addEventListener('click',()=>{$('designWidth').value=$('houseW').value;$('designDepth').value=$('houseL').value;renderEditor();msg('designerMessage','House dimensions copied from 3D House Studio.','success')});
 $('applyToStudio').addEventListener('click',()=>{syncPlanToStudio();document.querySelector('[data-tab="studio"]').click();generate();msg('studioMessage','Shared floor-plan dimensions synchronised with the 3D exterior model. Internal room edits are reflected in the connected interior model.','success')});
-$('addRoom').addEventListener('click',()=>{const w=Math.max(10,+$('designWidth').value||24),d=Math.max(10,+$('designDepth').value||30),type=$('newRoomType').value,rooms=ensureRooms(),n=rooms.filter(r=>r.name.startsWith(type)).length+1;const rw=Math.min(type==='Bathroom'?6:10,w),rh=Math.min(type==='Bathroom'?6:8,d);const room={id:'r'+Date.now(),name:type+(n>1?' '+n:''),x:type==='Balcony'?Math.max(0,(w-rw)/2):0,y:type==='Balcony'?Math.max(0,d-rh):0,w:rw,h:rh,color:roomPalette[type]||'#e2e8f0'};rooms.push(room);selectedRoomId=room.id;persistRooms();renderEditor();msg('designerMessage','Room added. Drag it into position and adjust its dimensions.','success')});
+$('addRoom').addEventListener('click',()=>{const w=Math.max(10,+$('designWidth').value||24),d=Math.max(10,+$('designDepth').value||30),type=$('newRoomType').value,rooms=ensureRooms(),n=rooms.filter(r=>r.name.startsWith(type)).length+1;const rw=Math.min(type==='Bathroom'?6:10,w),rh=Math.min(type==='Bathroom'?6:8,d);const room={id:'r'+Date.now(),name:type+(n>1?' '+n:''),x:0,y:0,w:rw,h:rh,color:roomPalette[type]||'#e2e8f0'};rooms.push(room);selectedRoomId=room.id;persistRooms();renderEditor();msg('designerMessage','Room added. Drag it into position and adjust its dimensions.','success')});
 $('applyRoom').addEventListener('click',()=>{const r=selectedRoom();if(!r){msg('designerMessage','Select a room first.','warning');return}const w=Math.max(10,+$('designWidth').value||24),d=Math.max(10,+$('designDepth').value||30),rw=+$('roomWidth').value,rh=+$('roomDepth').value;if(!Number.isFinite(rw)||!Number.isFinite(rh)||rw<3||rh<3||rw>w||rh>d){msg('designerMessage','Room width and depth must be at least 3 ft and fit inside the house.','error');return}r.name=$('roomName').value.trim()||'Room';r.w=rw;r.h=rh;r.x=Math.min(r.x,w-rw);r.y=Math.min(r.y,d-rh);r.color=$('roomColor').value;persistRooms();renderEditor();msg('designerMessage','Room properties updated and 3D layout refreshed.','success')});
 $('deleteRoom').addEventListener('click',()=>{if(!selectedRoomId){msg('designerMessage','Select a room to delete.','warning');return}floorPlans[activeFloorKey()]=roomList().filter(r=>r.id!==selectedRoomId);selectedRoomId=null;persistRooms();renderEditor();msg('designerMessage','Selected room deleted.','success')});
 $('designFloor').addEventListener('change',()=>{selectedRoomId=null;$('floors').value=Math.max(+$('floors').value||1,(+$('designFloor').value||0)+1);renderEditor()});$('designWidth').addEventListener('change',()=>{renderEditor()});$('designDepth').addEventListener('change',()=>{renderEditor()});
