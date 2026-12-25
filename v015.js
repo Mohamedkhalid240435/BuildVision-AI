@@ -41,6 +41,11 @@ function icon(id){return ({sofa:'▰',tv:'▣',tvunit:'▤',coffee:'▱',bed:'�
 function install(){
  const nav=document.querySelector('[data-tab="architect"]'),panel=$('architect');if(!nav||!panel)return;
  nav.textContent='Interior Studio';
+ const catalog=$('bvCatalogAsset');
+ if(catalog){fetch('./assets.json').then(r=>{if(!r.ok)throw new Error('Catalogue unavailable');return r.json()}).then(list=>{
+  catalog.innerHTML='<option value="">Choose a built-in model…</option>'+list.map((a,i)=>'<option value="'+i+'">'+esc(a.category)+' · '+esc(a.name)+'</option>').join('');
+  catalog.onchange=()=>{const a=list[Number(catalog.value)];if(!a)return;$('bvAssetName').value=a.name;$('bvAssetCategory').value=a.category;$('bvAssetUrl').value=new URL(a.file,document.baseURI).href;$('bvAssetFile').value='';const m=$('tourAssetMessage');if(m)m.textContent=a.name+' selected. Your model is ready to place in Home Tour.'};
+ }).catch(e=>{catalog.innerHTML='<option value="">Built-in catalogue unavailable</option>';console.warn('BuildVision v0.15 catalogue',e)})}
  const library=document.querySelector('#tour .bv-library-panel');
  if(library){const first=panel.querySelector('.card');if(first)first.insertAdjacentElement('afterend',library);const p=library.querySelector('p');if(p)p.textContent='Choose built-in 3D assets or upload your own GLB models. Your furniture layout is managed above.'}
  const editor=document.createElement('div');editor.className='card bv15-editor';editor.innerHTML=
