@@ -12,12 +12,12 @@
   const width=Math.max(1,Number($('designWidth')?.value)||24),depth=Math.max(1,Number($('designDepth')?.value)||30);
   const list=[];
   for(let f=0;f<count;f++){
-   const source=window.floorPlans?.[String(f)]||[];
+   const source=(typeof floorPlans!=='undefined'?floorPlans[String(f)]:null)||[];
    source.forEach((r,i)=>list.push({...r,_floor:f,_index:i,_houseW:width,_houseD:depth}));
   }
   return list;
  }
- function getDoorPlans(){return window.doorPlans||{}}
+ function getDoorPlans(){return typeof doorPlans!=='undefined'?doorPlans:{}}
  function validate(){
   const d={
    plotW:Number($('plotW')?.value)||40,plotD:Number($('plotL')?.value)||30,
