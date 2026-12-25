@@ -78,7 +78,7 @@
   const host=$('tour3d');if(!host)return;
   const panel=document.createElement('aside');panel.id='bv21RoomPanel';panel.className='bv21-room-panel';
   panel.innerHTML='<button type="button" id="bv21PinRoom" aria-label="Pin room information" title="Keep room details visible">☆</button><strong id="bv21RoomTitle">Outside · Home overview</strong><span id="bv21RoomDetails">Explore the house to see room details here.</span>';
-  host.appendChild(panel);
+  host.appendChild(panel);syncRoomPanel();
   $('bv21PinRoom').addEventListener('click',()=>{pinned=!pinned;$('bv21PinRoom').textContent=pinned?'★':'☆';panel.classList.toggle('pinned',pinned);if(pinned)panel.classList.add('visible');else scheduleHide()});
  }
  function scheduleHide(){clearTimeout(hideTimer);if(!pinned)hideTimer=setTimeout(()=>$('bv21RoomPanel')?.classList.remove('visible'),4500)}
