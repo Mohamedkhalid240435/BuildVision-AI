@@ -323,10 +323,40 @@ async function renderTour3D(){
   const floorMatBase=new THREE.MeshStandardMaterial({color:interiorSettings.floorFinish||'#d6d0c6',roughness:.58});
   roomRects.forEach(({r,x0,x1,z0,z1,floorY},i)=>{roomYOffset=floorY;const rw=Math.max(.2,x1-x0),rd=Math.max(.2,z1-z0);const tex=makeSurfaceTexture(THREE,'tile',interiorSettings.floorFinish||'#d6d0c6');tex.repeat.set(Math.max(1,rw/1.5),Math.max(1,rd/1.5));const fm=new THREE.MeshStandardMaterial({map:tex,roughness:.58});tourFloorMaterials.push(fm);loadTourMap(bv13FloorTextureSource,fm,Math.max(1,rw/1.5),Math.max(1,rd/1.5));box((x0+x1)/2,-.09,(z0+z1)/2,rw,.18,rd,fm,false);box((x0+x1)/2,wallH+.08,(z0+z1)/2,rw,.16,rd,trim,false);
    // Four wall sides with a doorway opening. Room boundaries remain walkable only where another room joins.
-   const doorSpec=(doorPlans[String(r._floor||0)]||[]).find(q=>q.roomId===r.id),gap=Math.min(1.22,Math.max(.76,(Number(doorSpec?.width)||3)*scale));
-   function wallX(z,side){const mid=(x0+x1)/2,door=mid;const left=door-gap/2-x0,right=x1-(door+gap/2);if(left>.08)box(x0+left/2,wallH/2,z,left,wallH,wallT,wallMat);if(right>.08)box(door+gap/2+right/2,wallH/2,z,right,wallH,wallT,wallMat);box(door,wallH-.13,z,gap,.26,wallT,wallMat);box(door-gap/2+.045,1.04,z,.07,2.08,.16,darkWood);box(door+gap/2-.045,1.04,z,.07,2.08,.16,darkWood);box(door-gap/2+.035,1.02,z+gap*.43,.06,2.04,gap,wood);box(door,2.08,z,gap,.08,.16,trim);}
-   function wallZ(x){const mid=(z0+z1)/2,door=mid,front=door-gap/2-z0,back=z1-(door+gap/2);if(front>.08)box(x,wallH/2,z0+front/2,wallT,wallH,front,wallMat);if(back>.08)box(x,wallH/2,door+gap/2+back/2,wallT,wallH,back,wallMat);box(x,wallH-.13,door,wallT,.26,gap,wallMat);box(x,1.04,door-gap/2+.045,.16,2.08,.07,darkWood);box(x,1.04,door+gap/2-.045,.16,2.08,.07,darkWood);box(x+gap*.43,1.02,door-gap/2+.035,gap,2.04,.06,wood);}
-   wallX(z0);wallX(z1);wallZ(x0);wallZ(x1);
+   const roomFloor=Number(r._floor)||0,roomIndex=Number(r._index??i)||0;
+   const doorSpec=(doorPlans[String(roomFloor)]||[]).find(q=>q.roomId===r.id);
+   const explicitGap=Math.min(1.22,Math.max(.76,(Number(doorSpec?.width)||3)*scale));
+   function wallX(z,side){
+    const neighbour=roomRects.find(q=>q.floor===roomFloor&&q.roomIndex!==roomIndex&&Math.abs((side==='top'?q.z1:q.z0)-z)<.06&&Math.min(x1,q.x1)-Math.max(x0,q.x0)>.9);
+    let opening=null;
+    if(doorSpec?.side===side)opening={center:(x0+x1)/2,gap:explicitGap,owner:true};
+    else if(neighbour){const lo=Math.max(x0,neighbour.x0),hi=Math.min(x1,neighbour.x1);opening={center:(lo+hi)/2,gap:Math.min(.92,hi-lo-.12),owner:roomIndex<neighbour.roomIndex};}
+    if(!opening||opening.gap<.65){box((x0+x1)/2,wallH/2,z,rw,wallH,wallT,wallMat);return;}
+    const door=opening.center,gap=opening.gap,left=door-gap/2-x0,right=x1-(door+gap/2);
+    if(left>.08)box(x0+left/2,wallH/2,z,left,wallH,wallT,wallMat);
+    if(right>.08)box(door+gap/2+right/2,wallH/2,z,right,wallH,wallT,wallMat);
+    box(door,wallH-.13,z,gap,.26,wallT,wallMat);
+    box(door-gap/2+.045,1.04,z,.07,2.08,.16,darkWood);box(door+gap/2-.045,1.04,z,.07,2.08,.16,darkWood);
+    // Show the door leaf swung open into the room, not blocking the walking opening.
+    const swing=side==='top'?1:-1;
+    if(opening.owner)box(door-gap/2+.045,1.02,z+swing*gap*.42,.06,2.04,gap*.84,wood);
+    box(door,2.08,z,gap,.08,.16,trim);
+   }
+   function wallZ(x,side){
+    const neighbour=roomRects.find(q=>q.floor===roomFloor&&q.roomIndex!==roomIndex&&Math.abs((side==='left'?q.x1:q.x0)-x)<.06&&Math.min(z1,q.z1)-Math.max(z0,q.z0)>.9);
+    let opening=null;
+    if(doorSpec?.side===side)opening={center:(z0+z1)/2,gap:explicitGap,owner:true};
+    else if(neighbour){const lo=Math.max(z0,neighbour.z0),hi=Math.min(z1,neighbour.z1);opening={center:(lo+hi)/2,gap:Math.min(.92,hi-lo-.12),owner:roomIndex<neighbour.roomIndex};}
+    if(!opening||opening.gap<.65){box(x,wallH/2,(z0+z1)/2,wallT,wallH,rd,wallMat);return;}
+    const door=opening.center,gap=opening.gap,front=door-gap/2-z0,back=z1-(door+gap/2);
+    if(front>.08)box(x,wallH/2,z0+front/2,wallT,wallH,front,wallMat);
+    if(back>.08)box(x,wallH/2,door+gap/2+back/2,wallT,wallH,back,wallMat);
+    box(x,wallH-.13,door,wallT,.26,gap,wallMat);
+    box(x,1.04,door-gap/2+.045,.16,2.08,.07,darkWood);box(x,1.04,door+gap/2-.045,.16,2.08,.07,darkWood);
+    const swing=side==='left'?1:-1;
+    if(opening.owner)box(x+swing*gap*.42,1.02,door-gap/2+.045,gap*.84,2.04,.06,wood);
+   }
+   wallX(z0,'top');wallX(z1,'bottom');wallZ(x0,'left');wallZ(x1,'right');
    // Basic room-specific furnishings, placed clear of the walking centre where possible.
    const nm=(r.name||'').toLowerCase(),cx=(x0+x1)/2,cz=(z0+z1)/2;
    if(nm.includes('bed')){box(cx,.34,cz-.25,Math.min(1.75,rw*.58),.48,Math.min(2.05,rd*.48),darkWood);box(cx,.62,cz-.25,Math.min(1.68,rw*.56),.12,Math.min(1.98,rd*.46),new THREE.MeshStandardMaterial({color:'#f0eee8',roughness:.95}));box(cx-.34,.72,cz-.85,.45,.08,.32,new THREE.MeshStandardMaterial({color:'#c7d5df'}));box(cx+.34,.72,cz-.85,.45,.08,.32,new THREE.MeshStandardMaterial({color:'#c7d5df'}));}
@@ -338,6 +368,32 @@ async function renderTour3D(){
    if(nm.includes('bed')){box(cx,.78,cz-.25,Math.min(1.82,rw*.6),.82,.10,wood);box(cx-.7,.78,cz-.25,.08,.76,.08,metal);box(cx+.7,.78,cz-.25,.08,.76,.08,metal);box(cx,.24,cz+Math.min(1.05,rd*.3),.75,.42,.42,darkWood);}
    if(nm.includes('living')){for(const dx of [-.55,.55]){box(cx+dx,.78,cz-.45,.46,.16,.48,new THREE.MeshStandardMaterial({color:'#d9c7ae',roughness:.96}));}box(cx,.72,cz-.84,Math.min(1.65,rw*.5),.12,.12,darkWood);box(cx,.34,cz+.02,Math.min(1.2,rw*.42),.08,.5,new THREE.MeshStandardMaterial({color:'#8b6b4f',roughness:.35}));}
    if(nm.includes('kitchen')){box(cx,.48,cz+.25,Math.min(2.15,rw*.68),.82,.42,new THREE.MeshStandardMaterial({color:'#d7d0c4',roughness:.65}));box(cx,.96,cz+.25,Math.min(2.2,rw*.7),.08,.46,new THREE.MeshStandardMaterial({color:'#e9e9e6',roughness:.2}));box(cx,.98,cz-.78,Math.min(1.95,rw*.65),.78,.28,new THREE.MeshStandardMaterial({color:'#b9a58c',roughness:.55}));box(cx,.58,cz-.46,.42,.035,.25,metal);}
+   // v0.17: interpret a room named Staircase as a real two-flight stair, not furniture.
+   if(nm.includes('stair') && (Number(r._floor)||0) < (Number($('floors').value)||1)-1){
+    const stairWood=new THREE.MeshStandardMaterial({color:'#98704f',roughness:.78});
+    const stairRail=new THREE.MeshStandardMaterial({color:'#4c5962',metalness:.58,roughness:.34});
+    const flightW=Math.min(.92,rw*.38),run=Math.min(rd*.82,2.55),tread=run/9,rise=floorHeight/18;
+    const zStart=z0+(rd-run)/2,zEnd=zStart+run,xA=x0+rw*.27,xB=x0+rw*.73;
+    for(let n=0;n<9;n++){
+     const h=(n+1)*rise,z=zStart+(n+.5)*tread;
+     box(xA,h/2,z,flightW,h,tread*.98,stairWood);
+     const h2=(n+10)*rise,z2=zEnd-(n+.5)*tread;
+     box(xB,h2/2,z2,flightW,h2,tread*.98,stairWood);
+    }
+    // Mid-landing turns the first flight back toward the upper floor.
+    box((xA+xB)/2,floorHeight/2,zEnd-.04,rw*.88,.16,Math.min(.62,rd*.22),stairWood);
+    // Guard rails and handrails along both flights.
+    const postCount=7,railY1=rise*4.5+.98,railY2=rise*13.5+.98,railLen=run*.92;
+    for(let n=0;n<=postCount;n++){
+     const t=n/postCount,za=zStart+t*run,zb=zEnd-t*run;
+     const ya=rise*(t*9)+.48,yb=rise*(9+t*9)+.48;
+     box(xA-flightW*.55,ya,za,.045,.92,.045,stairRail);
+     box(xB+flightW*.55,yb,zb,.045,.92,.045,stairRail);
+    }
+    const handA=box(xA-flightW*.55,railY1,(zStart+zEnd)/2,.055,.055,railLen,stairRail);handA.rotation.x=-Math.atan((rise*9)/run);
+    const handB=box(xB+flightW*.55,railY2,(zStart+zEnd)/2,.055,.055,railLen,stairRail);handB.rotation.x=Math.atan((rise*9)/run);
+    // Clear the central walking route around the stair footprint.
+   }
    // Room-specific warm ceiling fixture with emissive diffuser.
    const ceilingLamp=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.045,24),new THREE.MeshStandardMaterial({color:'#fff4d9',emissive:'#ffcf82',emissiveIntensity:.65,roughness:.3}));ceilingLamp.position.set(cx,wallH-.12+floorY,cz);scene.add(ceilingLamp);const roomLight=new THREE.PointLight(0xffdfb5,.42,Math.max(5,Math.max(rw,rd)*2.2));roomLight.position.set(cx,wallH-.35+floorY,cz);scene.add(roomLight);
    // Window assembly on the outer-facing rear wall, with a sill and glazing.
