@@ -353,8 +353,6 @@ async function renderTour3D(){
     box(x,wallH-.13,door,wallT,.26,gap,wallMat);
     box(x,1.04,door-gap/2+.045,.16,2.08,.07,darkWood);box(x,1.04,door+gap/2-.045,.16,2.08,.07,darkWood);
     if(opening.owner){const hinge=new THREE.Group();hinge.position.set(x,0,door-gap/2+.045);const leaf=new THREE.Mesh(new THREE.BoxGeometry(.055,2.04,Math.max(.08,gap-.09)),wood);leaf.position.set(0,1.02,(gap-.09)/2);leaf.castShadow=true;leaf.receiveShadow=true;hinge.add(leaf);scene.add(hinge);tourDoorRuntime.push({floor:roomFloor,roomId:r.id,axis:'x',x,z:door,gap,hinge,open:false,sign:side==='left'?-1:1});}
-    const swing=side==='left'?1:-1;
-    if(opening.owner)box(x+swing*gap*.42,1.02,door-gap/2+.045,gap*.84,2.04,.06,wood);
    }
    wallX(z0,'top');wallX(z1,'bottom');wallZ(x0,'left');wallZ(x1,'right');
    // Basic room-specific furnishings, placed clear of the walking centre where possible.
