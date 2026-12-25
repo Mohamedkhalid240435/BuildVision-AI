@@ -2,14 +2,23 @@ const $=id=>document.getElementById(id);const STORE={design:'bv03_design',rates:
 const defaultRates=[{name:'Cement',rate:430,unit:'bag',usage:.40},{name:'Steel',rate:68,unit:'kg',usage:4},{name:'Brick',rate:12,unit:'piece',usage:8},{name:'Sand',rate:55,unit:'cu.ft.',usage:1.5},{name:'Aggregate',rate:50,unit:'cu.ft.',usage:1}];
 let rates=load(STORE.rates,defaultRates),quotes=load(STORE.quotes,[]),sceneApi=null,lastEstimate=null,sceneDesignKey='';
 function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v??structuredClone(fallback)}catch(e){return structuredClone(fallback)}}function save(k,v){localStorage.setItem(k,JSON.stringify(v))}function money(n){return '₹'+Math.round(n).toLocaleString('en-IN')}function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function msg(id,text,type='notice'){ $(id).innerHTML=`<div class="notice ${type}">${safe(text)}</div>` }
-// BuildVision AI v0.9.3 — performance pass
+// BuildVision AI v0.10 — 3D reliability + interface refresh
 // Navigation
  document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='studio'){syncPlanToStudio();generate();if(sceneApi)sceneApi.resize();}if(b.dataset.tab==='designer'){renderEditor(true);setTimeout(()=>roomSceneApi?.resize(),80)}if(b.dataset.tab==='architect'){renderInterior3D();setTimeout(()=>interiorSceneApi?.resize(),80)}}));
 function getDesign(){return {plotW:+$('plotW').value,plotL:+$('plotL').value,houseW:+$('houseW').value,houseL:+$('houseL').value,floors:+$('floors').value,bedrooms:+$('bedrooms').value,bathrooms:+$('bathrooms').value,roof:$('roof').value,wallColor:$('wallColor').value,trimColor:$('trimColor').value,boundaryType:$('boundaryType')?.value||'wall',boundaryHeight:+$('boundaryHeight')?.value||5,gateWidth:+$('gateWidth')?.value||12}}
 function validDesign(d){return d.plotW>=10&&d.plotL>=10&&d.houseW>=10&&d.houseL>=10&&d.houseW<=d.plotW&&d.houseL<=d.plotL&&d.floors>=1&&d.floors<=3}
 function makePlan(d){const W=600,H=430,pad=35,scale=Math.min((W-pad*2)/d.houseW,(H-pad*2)/d.houseL),w=d.houseW*scale,h=d.houseL*scale,x=(W-w)/2,y=(H-h)/2;let rooms=[];let cols=2,rows=Math.ceil((d.bedrooms+2)/cols),cellW=w/cols,cellH=h/rows;let labels=['Living','Kitchen',...Array.from({length:d.bedrooms},(_,i)=>'Bedroom '+(i+1)),'Bath','Utility'];let idx=0;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(idx>=labels.length)continue;let rx=x+c*cellW,ry=y+r*cellH;rooms.push(`<rect x="${rx}" y="${ry}" width="${cellW}" height="${cellH}" fill="${idx===0?'#dbeafe':idx===1?'#fef3c7':'#f1f5f9'}" stroke="#475569" stroke-width="2"/><text x="${rx+cellW/2}" y="${ry+cellH/2}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.min(14,cellW/7)}" fill="#1e293b">${safe(labels[idx++])}</text>`)}return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Conceptual floor plan"><rect x="${x-9}" y="${y-9}" width="${w+18}" height="${h+18}" fill="#fff" stroke="#1e293b" stroke-width="5"/>${rooms.join('')}<text x="${W/2}" y="22" text-anchor="middle" font-size="14" fill="#475569">Concept layout · ${d.houseW} ft × ${d.houseL} ft</text><text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="11" fill="#64748b">Illustrative only — room sizes and circulation need professional design</text></svg>`}
 async function build3D(d){
- const host=$('threeScene');host.innerHTML='';
+ const host=$('threeScene');if(!host)return;
+ // Check the cache BEFORE touching the canvas. Clearing host.innerHTML first
+ // detached the existing WebGL canvas and made repeated previews look blank.
+ const designKey=JSON.stringify({design:d,features:floorFeatures});
+ if(sceneApi && sceneDesignKey===designKey){
+  if(sceneApi.renderer.domElement.parentElement!==host){host.innerHTML='';host.appendChild(sceneApi.renderer.domElement)}
+  sceneApi.resize();return;
+ }
+ if(sceneApi){sceneApi.stop();sceneApi=null;sceneDesignKey='';}
+ host.innerHTML='<div class="bv-loading"><span class="bv-spinner"></span><strong>Building your 3D home…</strong><small>Preparing the plot, house, balcony and exterior details</small></div>';
  try{
   const THREE=await import('three');
   const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
@@ -28,9 +37,6 @@ async function build3D(d){
   const sideGap=(plotW-w)/2;
   const frontGap=plotD/2-front;
   const backGap=frontGap;
-  const designKey=JSON.stringify({design:d,features:floorFeatures});
-  if(sceneApi && sceneDesignKey===designKey){sceneApi.resize();return}
-  if(sceneApi){sceneApi.stop();sceneApi=null}
   const scene=new THREE.Scene();scene.background=new THREE.Color('#b9d0e5');scene.fog=new THREE.Fog('#c7d8e7',95,190);
   const width=host.clientWidth||800,height=520;
   const camera=new THREE.PerspectiveCamera(38,width/height,.1,500);
@@ -142,7 +148,7 @@ async function build3D(d){
   window.addEventListener('resize',sceneApi.resize,{passive:true});
  }catch(err){console.error('BuildVision 3D exterior failed:',err);const detail=err&&err.message?String(err.message):'Unknown error';host.innerHTML='<div class="empty">The 3D model could not start. Check internet access and WebGL support, then refresh. <small style="display:block;margin-top:8px;opacity:.75">Technical detail: '+safe(detail)+'</small></div>'}
 }
-function generate(){const d=getDesign();if(!validDesign(d)){msg('studioMessage','Please check dimensions. House width and depth must fit inside the plot, and all dimensions must be at least 10 ft.','error');return}const plot=d.plotW*d.plotL,foot=d.houseW*d.houseL,built=foot*d.floors;$('plotArea').textContent=plot.toLocaleString('en-IN');$('builtArea').textContent=built.toLocaleString('en-IN');$('floorCount').textContent=d.floors;$('floorPlan').innerHTML=makePlan(d);$('builtSqft').value=built;if($('studio')?.classList.contains('active'))build3D(d);msg('studioMessage','Your conceptual 2D and 3D previews have been generated. You can customise colours and generate again.','success')}
+function generate(){const d=getDesign();if(!validDesign(d)){msg('studioMessage','Please check dimensions. House width and depth must fit inside the plot, and all dimensions must be at least 10 ft.','error');return}const plot=d.plotW*d.plotL,foot=d.houseW*d.houseL,built=foot*d.floors;$('plotArea').textContent=plot.toLocaleString('en-IN');$('builtArea').textContent=built.toLocaleString('en-IN');$('floorCount').textContent=d.floors;$('floorPlan').innerHTML=makePlan(d);$('builtSqft').value=built;if($('studio')?.classList.contains('active')){build3D(d);msg('studioMessage','Your floor-plan dimensions are synced. The 3D exterior is being prepared…','notice')}else{msg('studioMessage','2D preview updated. Open 3D House Studio to generate the exterior.','success')}}
 $('generate').addEventListener('click',generate);$('resetCamera').addEventListener('click',()=>sceneApi?.reset());$('saveDesign').addEventListener('click',()=>{const d=getDesign();if(!validDesign(d)){msg('studioMessage','Correct the dimensions before saving.','error');return}save(STORE.design,d);msg('studioMessage','Design saved in this browser.','success')});$('loadDesign').addEventListener('click',()=>{const d=load(STORE.design,null);if(!d){msg('studioMessage','No saved design found on this browser.','warning');return}Object.entries(d).forEach(([k,v])=>{const el=$(''+k);if(el)el.value=v});generate()});
 // VERSION 0.4 — editable room layout engine (stored separately to preserve v0.3 data)
 const ROOM_STORE='bv04_floorplans_v1';

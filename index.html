@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BuildVision AI | v0.9</title>
+<title>BuildVision AI | v0.10</title>
 <meta name="description" content="Plan your home, preview a conceptual 3D exterior and estimate construction costs with BuildVision AI.">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div class="brand"><div class="logo">BV</div><div><h1>BuildVision AI</h1><p>Experience your house before it is built · Version 0.9 · Full Plot 360° Studio</p></div></div></header>
-<main class="wrap">
+<header><div class="brand"><div class="logo">BV</div><div><h1>BuildVision AI</h1><p>Experience your house before it is built · v0.10 · Home Design Workspace</p></div></div></header>
+<main class="wrap"><div class="workspace-intro"><div><span class="eyebrow">YOUR HOME, BEFORE IT EXISTS</span><h2>Design it. Explore it. Make it yours.</h2><p>One connected workspace for your floor plan, 3D exterior, interiors and construction estimate.</p></div><div class="workspace-chip"><span class="live-dot"></span> Design workspace</div></div>
 <nav class="nav" aria-label="Main navigation">
 <button class="active" data-tab="studio">3D House Studio</button><button data-tab="designer">Floor Plan Designer</button><button data-tab="architect">Architecture & Interior</button><button data-tab="cost">Cost Estimator</button><button data-tab="supplier">Supplier Portal</button><button data-tab="admin">Admin Database</button>
 </nav>
@@ -87,7 +87,7 @@
 <section id="supplier" class="panel"><div class="card"><h2>Supplier quotation submission</h2><p class="sub">Suppliers can submit indicative material rates for review. This demo stores submissions only in this browser.</p><div class="grid">
 <div class="field half"><label for="supplierName">Supplier / business name</label><input id="supplierName" placeholder="Business name"></div><div class="field half"><label for="supplierContact">Contact number / email</label><input id="supplierContact" placeholder="Contact details"></div><div class="field"><label for="supplierCity">City / district</label><input id="supplierCity" value="Ramanathapuram"></div><div class="field"><label for="supplierMaterial">Material</label><select id="supplierMaterial"><option>Cement</option><option>Steel</option><option>Brick</option><option>Sand</option><option>Aggregate</option></select></div><div class="field"><label for="supplierRate">Quoted rate (₹)</label><input id="supplierRate" type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label for="supplierUnit">Unit</label><select id="supplierUnit"><option>bag</option><option>kg</option><option>piece</option><option>cu.ft.</option></select></div><div class="field full"><label for="supplierNotes">Notes (grade, brand, delivery, taxes, validity)</label><input id="supplierNotes" placeholder="Optional details"></div></div><div class="actions"><button class="btn primary" id="submitQuote">Submit Quotation</button></div><div id="supplierMessage" aria-live="polite"></div></div><div class="card"><h3>My submitted quotations on this device</h3><div id="supplierQuotes" class="empty">No quotations submitted yet.</div></div></section>
 <section id="admin" class="panel"><div class="card"><h2>Admin database</h2><p class="sub">Demo admin controls. The PIN is visible in this front-end code and is not secure authentication.</p><div id="adminLogin"><div class="grid"><div class="field"><label for="adminPin">Demo admin PIN</label><input id="adminPin" type="password" placeholder="Enter demo PIN"></div></div><div class="actions"><button class="btn primary" id="adminUnlock">Unlock Admin</button></div><p class="hint">Demo PIN: <strong>1234</strong>. Replace this with secure server-side authentication before public use.</p></div><div id="adminArea" class="hidden"><div class="notice success">Admin demo unlocked on this browser.</div><h3>Supplier quotations awaiting review</h3><div id="adminQuotes" class="empty">No supplier quotations available.</div><h3 style="margin-top:22px">Current material database</h3><div class="table-wrap"><table><thead><tr><th>Material</th><th>Rate</th><th>Unit</th><th>Usage / sq.ft.</th><th>Action</th></tr></thead><tbody id="adminRates"></tbody></table></div><div class="actions"><button class="btn secondary" id="exportData">Export Local Data (JSON)</button><button class="btn danger" id="clearQuotes">Delete All Quotations</button><button class="btn secondary" id="adminLock">Lock Admin</button></div></div></div></section>
-<div class="footer">BuildVision AI v0.8 · Connected 2D + 3D design prototype · Not construction-approved.</div>
+<div class="footer">BuildVision AI v0.10 · Design, visualise and plan your home · Conceptual only.</div>
 </main>
 <script src="app.js" defer></script>
 </body></html>
