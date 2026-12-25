@@ -350,7 +350,7 @@ async function renderTour3D(){
   const catalogSelect=$('bvCatalogAsset');
   if(catalogSelect){
    try{
-    const response=await fetch('./assets/assets.json');if(!response.ok)throw new Error('Asset catalogue unavailable');
+    const response=await fetch('./assets.json');if(!response.ok)throw new Error('Asset catalogue unavailable');
     const catalogue=await response.json();catalogSelect.innerHTML='<option value="">Choose a built-in model…</option>'+catalogue.map((a,i)=>`<option value="${i}">${safe(a.category)} · ${safe(a.name)}</option>`).join('');
     catalogSelect.addEventListener('change',()=>{const a=catalogue[Number(catalogSelect.value)];if(!a)return;$('bvAssetName').value=a.name;$('bvAssetCategory').value=a.category;$('bvAssetUrl').value=new URL(a.file,document.baseURI).href;$('bvAssetFile').value='';reportAsset(`${a.name} selected from the built-in BuildVision library. Choose a room and placement, then add it to your home.`)});
    }catch(err){catalogSelect.innerHTML='<option value="">Built-in catalogue could not load</option>';console.warn('BuildVision asset catalogue:',err)}
@@ -359,7 +359,20 @@ async function renderTour3D(){
   $('bvSaveLibraryAsset').onclick=()=>{const url=modelUrlInput?.value?.trim(),name=$('bvAssetName').value.trim()||'3D model';if(!url){reportAsset('A hosted GLB URL is required to save a reusable library item. Local file imports are temporary.',true);return}if(!/^https?:\/\//i.test(url)){reportAsset('Enter a valid http/https GLB URL.',true);return}bvAssetLibrary.push({id:Date.now(),name,category:$('bvAssetCategory').value,url});save(BV_ASSET_LIBRARY_KEY,bvAssetLibrary);renderLibraryList();reportAsset(`${name} saved to your library on this device.`)};
   $('bvAddLibraryAsset').onclick=async()=>{const file=modelFileInput?.files?.[0],url=modelUrlInput?.value?.trim();let source='',label=$('bvAssetName').value.trim()||file?.name||'3D model';if(file){source=URL.createObjectURL(file);tourObjectUrls.push(source)}else if(url){source=url}else{reportAsset('Choose a local GLB file or paste a hosted GLB URL.',true);return}const placement=readPlacement();try{await addImportedModel(source,label,placement);if(url){bvAssetPlacements.push({url,label,category:$('bvAssetCategory').value,...placement});savePlacements();reportAsset(`${label} placed in ${rooms[placement.roomIndex]?.name||'your room'} and saved. You can refresh and reopen this hosted asset.`)}else{reportAsset(`${label} placed. Local-file models are temporary; add a hosted URL to save it across reloads.`)}}catch(e){}}
   $('bvRemovePlacedAssets').onclick=()=>{tourImportedRoots.forEach(o=>scene.remove(o));tourImportedRoots=[];bvAssetPlacements=[];savePlacements();reportAsset('All placed library assets have been removed.')};
-  bvAssetPlacements.forEach(a=>addImportedModel(a.url,a.label,a).catch(()=>{}));
+  bvAssetPlacements=load(BV_PLACEMENTS_KEY,[]);
+  bvAssetPlacements.forEach(a=>{
+   if(a.url){addImportedModel(a.url,a.label,a).catch(()=>{});return}
+   const ri=Math.max(0,Math.min(roomRects.length-1,Number(a.roomIndex)||0)),rr=roomRects[ri];if(!rr)return;
+   const cx=(rr.x0+rr.x1)/2+(Number(a.x)||0),cz=(rr.z0+rr.z1)/2+(Number(a.z)||0),woodMat=new THREE.MeshStandardMaterial({color:'#80634e',roughness:.72}),screenMat=new THREE.MeshStandardMaterial({color:'#172b3a',roughness:.22,metalness:.18});
+   const kind=a.kind||'furniture';
+   if(kind==='tv'){box(cx,.95,cz,.95,.62,.07,screenMat);box(cx,.35,cz,.85,.32,.34,wood)}
+   else if(kind==='tvunit'){box(cx,.42,cz,.95,.34,.36,wood);box(cx,.64,cz,.88,.045,.34,trim)}
+   else if(kind==='fridge'){box(cx,.82,cz,.46,1.55,.48,new THREE.MeshStandardMaterial({color:'#dce2e5',metalness:.42,roughness:.3}))}
+   else if(kind==='fan'){box(cx,wallH-.35,cz,.08,.45,.08,metal);for(let k=0;k<4;k++){const blade=box(cx,wallH-.18,cz,.9,.035,.12,metal);blade.rotation.y=k*Math.PI/2}}
+   else if(kind==='curtains'){box(cx,1.5,cz,.95,1.8,.08,new THREE.MeshStandardMaterial({color:'#b7a6c8',roughness:.95}))}
+   else if(kind==='coffee'){box(cx,.28,cz,.7,.12,.45,wood)}
+   const placedRoot=scene; 
+  });
   $('tourApplyTextures').onclick=()=>{let applied=0;if(wallFileInput?.files?.[0]){applyImageMap(wallFileInput.files[0],'wall');applied++}if(floorFileInput?.files?.[0]){applyImageMap(floorFileInput.files[0],'floor');applied++}if(!applied)reportAsset('Choose a wall image, floor image, or both before applying.',true)};
   // First-person camera and movement. Pointer lock on desktop; drag-look and touch controls on mobile.
   let yaw=0,pitch=0,raf=0,last=performance.now(),walkSpeed=2.25,dragging=false,lastX=0,lastY=0;
