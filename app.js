@@ -1,7 +1,8 @@
 const $=id=>document.getElementById(id);const STORE={design:'bv03_design',rates:'bv03_rates',quotes:'bv03_quotes'};
 const defaultRates=[{name:'Cement',rate:430,unit:'bag',usage:.40},{name:'Steel',rate:68,unit:'kg',usage:4},{name:'Brick',rate:12,unit:'piece',usage:8},{name:'Sand',rate:55,unit:'cu.ft.',usage:1.5},{name:'Aggregate',rate:50,unit:'cu.ft.',usage:1}];
-let rates=load(STORE.rates,defaultRates),quotes=load(STORE.quotes,[]),sceneApi=null,lastEstimate=null;
+let rates=load(STORE.rates,defaultRates),quotes=load(STORE.quotes,[]),sceneApi=null,lastEstimate=null,sceneDesignKey='';
 function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v??structuredClone(fallback)}catch(e){return structuredClone(fallback)}}function save(k,v){localStorage.setItem(k,JSON.stringify(v))}function money(n){return '₹'+Math.round(n).toLocaleString('en-IN')}function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function msg(id,text,type='notice'){ $(id).innerHTML=`<div class="notice ${type}">${safe(text)}</div>` }
+// BuildVision AI v0.9.3 — performance pass
 // Navigation
  document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='studio'){syncPlanToStudio();generate();if(sceneApi)sceneApi.resize();}if(b.dataset.tab==='designer'){renderEditor(true);setTimeout(()=>roomSceneApi?.resize(),80)}if(b.dataset.tab==='architect'){renderInterior3D();setTimeout(()=>interiorSceneApi?.resize(),80)}}));
 function getDesign(){return {plotW:+$('plotW').value,plotL:+$('plotL').value,houseW:+$('houseW').value,houseL:+$('houseL').value,floors:+$('floors').value,bedrooms:+$('bedrooms').value,bathrooms:+$('bathrooms').value,roof:$('roof').value,wallColor:$('wallColor').value,trimColor:$('trimColor').value,boundaryType:$('boundaryType')?.value||'wall',boundaryHeight:+$('boundaryHeight')?.value||5,gateWidth:+$('gateWidth')?.value||12}}
@@ -12,7 +13,6 @@ async function build3D(d){
  try{
   const THREE=await import('three');
   const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
-  const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
   // Initialise every plot/house dimension before creating controls or scene geometry.
   // Keeping these declarations separate avoids temporal-dead-zone errors involving plotD.
   const scale=.3;
@@ -28,19 +28,20 @@ async function build3D(d){
   const sideGap=(plotW-w)/2;
   const frontGap=plotD/2-front;
   const backGap=frontGap;
-  if(sceneApi){sceneApi.stop();sceneApi.renderer.dispose();sceneApi=null}
+  const designKey=JSON.stringify({design:d,features:floorFeatures});
+  if(sceneApi && sceneDesignKey===designKey){sceneApi.resize();return}
+  if(sceneApi){sceneApi.stop();sceneApi=null}
   const scene=new THREE.Scene();scene.background=new THREE.Color('#b9d0e5');scene.fog=new THREE.Fog('#c7d8e7',95,190);
   const width=host.clientWidth||800,height=520;
   const camera=new THREE.PerspectiveCamera(38,width/height,.1,500);
-  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(width,height);
+  const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(width,height);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.physicallyCorrectLights=true;host.appendChild(renderer.domElement);
-  const pmrem=new THREE.PMREMGenerator(renderer);const env=pmrem.fromScene(new RoomEnvironment(),.04);scene.environment=env.texture;pmrem.dispose();
-  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.055;controls.minDistance=8;controls.maxDistance=Math.max(115,d.plotL*.3*5,d.plotW*.3*5);controls.maxPolarAngle=Math.PI*.495;controls.target.set(0,Math.max(2,d.floors*1.45),0);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+  host.appendChild(renderer.domElement);
+  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.minDistance=8;controls.maxDistance=Math.max(115,d.plotL*.3*5,d.plotW*.3*5);controls.maxPolarAngle=Math.PI*.495;controls.target.set(0,Math.max(2,d.floors*1.45),0);
   scene.add(new THREE.HemisphereLight(0xeaf4ff,0x746b5d,1.15));
-  const sun=new THREE.DirectionalLight(0xfff1d6,3.2);sun.position.set(-32,48,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.00015;scene.add(sun);
+  const sun=new THREE.DirectionalLight(0xfff1d6,3.2);sun.position.set(-32,48,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.00015;scene.add(sun);
   const fill=new THREE.DirectionalLight(0xc8dcff,.75);fill.position.set(30,18,-25);scene.add(fill);
   const group=new THREE.Group();scene.add(group);
   const mat=(color,rough=.82,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
@@ -133,12 +134,15 @@ async function build3D(d){
   const lampMat=new THREE.MeshStandardMaterial({color:'#f4d9a2',emissive:'#ffbf66',emissiveIntensity:.45,roughness:.3});[-w*.39,w*.39].forEach(x=>{box(x,2.1,front+.19,.18,.32,.12,dark);box(x,2.1,front+.27,.12,.23,.05,lampMat,false)});
   // Camera framing and premium render controls
   camera.position.set(Math.max(w,plotW)*1.75,totalH*1.65+Math.max(plotW,plotD)*.42,Math.max(dep,plotD)*1.85);controls.update();
-  let raf;function animate(){raf=requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
-  sceneApi={renderer,camera,controls,stop(){cancelAnimationFrame(raf);env.dispose()},resize(){const ww=host.clientWidth;if(!ww)return;camera.aspect=ww/height;camera.updateProjectionMatrix();renderer.setSize(ww,height)},reset(){camera.position.set(Math.max(w,plotW)*1.75,totalH*1.65+Math.max(plotW,plotD)*.42,Math.max(dep,plotD)*1.85);controls.target.set(0,Math.max(2,d.floors*1.45),0);controls.update()}};
+  const renderNow=()=>renderer.render(scene,camera);
+  controls.addEventListener('change',renderNow);
+  renderNow();
+  sceneDesignKey=designKey;
+  sceneApi={renderer,camera,controls,stop(){controls.removeEventListener('change',renderNow);controls.dispose();renderer.dispose();},resize(){const ww=host.clientWidth;if(!ww)return;camera.aspect=ww/height;camera.updateProjectionMatrix();renderer.setSize(ww,height);renderNow()},reset(){camera.position.set(Math.max(w,plotW)*1.75,totalH*1.65+Math.max(plotW,plotD)*.42,Math.max(dep,plotD)*1.85);controls.target.set(0,Math.max(2,d.floors*1.45),0);controls.update();renderNow()}};
   window.addEventListener('resize',sceneApi.resize,{passive:true});
  }catch(err){console.error('BuildVision 3D exterior failed:',err);const detail=err&&err.message?String(err.message):'Unknown error';host.innerHTML='<div class="empty">The 3D model could not start. Check internet access and WebGL support, then refresh. <small style="display:block;margin-top:8px;opacity:.75">Technical detail: '+safe(detail)+'</small></div>'}
 }
-function generate(){const d=getDesign();if(!validDesign(d)){msg('studioMessage','Please check dimensions. House width and depth must fit inside the plot, and all dimensions must be at least 10 ft.','error');return}const plot=d.plotW*d.plotL,foot=d.houseW*d.houseL,built=foot*d.floors;$('plotArea').textContent=plot.toLocaleString('en-IN');$('builtArea').textContent=built.toLocaleString('en-IN');$('floorCount').textContent=d.floors;$('floorPlan').innerHTML=makePlan(d);$('builtSqft').value=built;build3D(d);msg('studioMessage','Your conceptual 2D and 3D previews have been generated. You can customise colours and generate again.','success')}
+function generate(){const d=getDesign();if(!validDesign(d)){msg('studioMessage','Please check dimensions. House width and depth must fit inside the plot, and all dimensions must be at least 10 ft.','error');return}const plot=d.plotW*d.plotL,foot=d.houseW*d.houseL,built=foot*d.floors;$('plotArea').textContent=plot.toLocaleString('en-IN');$('builtArea').textContent=built.toLocaleString('en-IN');$('floorCount').textContent=d.floors;$('floorPlan').innerHTML=makePlan(d);$('builtSqft').value=built;if($('studio')?.classList.contains('active'))build3D(d);msg('studioMessage','Your conceptual 2D and 3D previews have been generated. You can customise colours and generate again.','success')}
 $('generate').addEventListener('click',generate);$('resetCamera').addEventListener('click',()=>sceneApi?.reset());$('saveDesign').addEventListener('click',()=>{const d=getDesign();if(!validDesign(d)){msg('studioMessage','Correct the dimensions before saving.','error');return}save(STORE.design,d);msg('studioMessage','Design saved in this browser.','success')});$('loadDesign').addEventListener('click',()=>{const d=load(STORE.design,null);if(!d){msg('studioMessage','No saved design found on this browser.','warning');return}Object.entries(d).forEach(([k,v])=>{const el=$(''+k);if(el)el.value=v});generate()});
 // VERSION 0.4 — editable room layout engine (stored separately to preserve v0.3 data)
 const ROOM_STORE='bv04_floorplans_v1';
