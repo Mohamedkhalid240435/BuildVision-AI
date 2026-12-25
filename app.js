@@ -13,6 +13,21 @@ async function build3D(d){
   const THREE=await import('three');
   const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
   const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+  // Initialise every plot/house dimension before creating controls or scene geometry.
+  // Keeping these declarations separate avoids temporal-dead-zone errors involving plotD.
+  const scale=.3;
+  const w=d.houseW*scale;
+  const dep=d.houseL*scale;
+  const plotW=d.plotW*scale;
+  const plotD=d.plotL*scale;
+  const floorH=3.15;
+  const wallH=2.85;
+  const totalH=floorH*d.floors;
+  const front=dep/2;
+  const plotFront=plotD/2;
+  const sideGap=(plotW-w)/2;
+  const frontGap=plotD/2-front;
+  const backGap=frontGap;
   if(sceneApi){sceneApi.stop();sceneApi.renderer.dispose();sceneApi=null}
   const scene=new THREE.Scene();scene.background=new THREE.Color('#b9d0e5');scene.fog=new THREE.Fog('#c7d8e7',95,190);
   const width=host.clientWidth||800,height=520;
@@ -28,7 +43,6 @@ async function build3D(d){
   const sun=new THREE.DirectionalLight(0xfff1d6,3.2);sun.position.set(-32,48,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;sun.shadow.bias=-.00015;scene.add(sun);
   const fill=new THREE.DirectionalLight(0xc8dcff,.75);fill.position.set(30,18,-25);scene.add(fill);
   const group=new THREE.Group();scene.add(group);
-  const scale=.3,w=d.houseW*scale,dep=d.houseL*scale,plotW=d.plotW*scale,plotD=d.plotL*scale,floorH=3.15,wallH=2.85,totalH=floorH*d.floors,front=dep/2,plotFront=plotD/2,sideGap=(plotW-w)/2,frontGap=plotD/2-front,backGap=frontGap;
   const mat=(color,rough=.82,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
   const plaster=mat(d.wallColor,.9),trim=mat(d.trimColor,.58),concrete=mat('#b9b7b0',.94),dark=mat('#293746',.62),wood=mat('#805333',.58),glass=new THREE.MeshPhysicalMaterial({color:'#9bc9df',metalness:.08,roughness:.12,transmission:.12,transparent:true,opacity:.82,thickness:.12,clearcoat:1});
   function box(x,y,z,sx,sy,sz,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.025,sx),Math.max(.025,sy),Math.max(.025,sz)),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;group.add(o);return o}
