@@ -29,7 +29,7 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function syncTour(){
  const rs=rooms(),out=[];
  placed().forEach(p=>{const i=rs.findIndex(r=>r.id===p.roomId),r=rs[i],c=C.find(x=>x.id===p.type);if(!r||!c)return;
- const q={label:c.n,category:c.g,roomIndex:i,anchor:'free',x:(p.x+p.w/2-r.x-r.w/2)*.3,z:(p.y+p.d/2-r.y-r.h/2)*.3,rotation:p.rotation||0,scale:1,tint:'#ffffff',fromV15:true};
+ const q={label:c.n,category:c.g,roomIndex:i,floor:Number($('designFloor')?.value)||0,anchor:'free',x:(p.x+p.w/2-r.x-r.w/2)*.3,z:(p.y+p.d/2-r.y-r.h/2)*.3,rotation:p.rotation||0,scale:1,tint:'#ffffff',fromV15:true};
  if(c.url)q.url=new URL('./'+c.url,document.baseURI).href;else q.kind=c.k;out.push(q);
  });
  let old=[];try{old=JSON.parse(localStorage.getItem('bv14_asset_placements')||'[]')}catch{}
