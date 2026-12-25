@@ -339,7 +339,7 @@ async function renderTour3D(){
    if(nm.includes('living')){for(const dx of [-.55,.55]){box(cx+dx,.78,cz-.45,.46,.16,.48,new THREE.MeshStandardMaterial({color:'#d9c7ae',roughness:.96}));}box(cx,.72,cz-.84,Math.min(1.65,rw*.5),.12,.12,darkWood);box(cx,.34,cz+.02,Math.min(1.2,rw*.42),.08,.5,new THREE.MeshStandardMaterial({color:'#8b6b4f',roughness:.35}));}
    if(nm.includes('kitchen')){box(cx,.48,cz+.25,Math.min(2.15,rw*.68),.82,.42,new THREE.MeshStandardMaterial({color:'#d7d0c4',roughness:.65}));box(cx,.96,cz+.25,Math.min(2.2,rw*.7),.08,.46,new THREE.MeshStandardMaterial({color:'#e9e9e6',roughness:.2}));box(cx,.98,cz-.78,Math.min(1.95,rw*.65),.78,.28,new THREE.MeshStandardMaterial({color:'#b9a58c',roughness:.55}));box(cx,.58,cz-.46,.42,.035,.25,metal);}
    // v0.17: interpret a room named Staircase as a real two-flight stair, not furniture.
-   if(nm.includes('stair') && floor < (Number($('floors').value)||1)-1){
+   if(nm.includes('stair') && (Number(r._floor)||0) < (Number($('floors').value)||1)-1){
     const stairWood=new THREE.MeshStandardMaterial({color:'#98704f',roughness:.78});
     const stairRail=new THREE.MeshStandardMaterial({color:'#4c5962',metalness:.58,roughness:.34});
     const flightW=Math.min(.92,rw*.38),run=Math.min(rd*.82,2.55),tread=run/9,rise=floorHeight/18;
