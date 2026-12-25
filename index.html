@@ -1,628 +1,85 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BuildVision AI | Construction Estimator</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BuildVision AI | v0.3</title>
+<meta name="description" content="Plan your home, preview a conceptual 3D exterior and estimate construction costs with BuildVision AI.">
 <style>
-:root {
-  --navy:#14243a;
-  --blue:#2463eb;
-  --bg:#f3f6fb;
-  --text:#1e293b;
-  --muted:#64748b;
-  --green:#15803d;
-  --border:#e2e8f0;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-header{
-  background:var(--navy);
-  color:white;
-  padding:25px 6%;
-}
-header h1{margin:0;font-size:27px}
-header p{margin:7px 0 0;color:#cbd5e1}
-main{max-width:1150px;margin:28px auto;padding:0 18px}
-h2{font-size:19px;margin:0 0 16px}
-h3{font-size:15px;margin:0 0 13px}
-.card{
-  background:white;
-  padding:22px;
-  border-radius:13px;
-  margin-bottom:20px;
-  border:1px solid var(--border);
-  box-shadow:0 3px 12px #0f172a08;
-}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:15px;
-}
-.field label{
-  display:block;
-  font-size:13px;
-  font-weight:600;
-  margin-bottom:7px;
-}
-input,select{
-  width:100%;
-  padding:11px;
-  border:1px solid #cbd5e1;
-  border-radius:7px;
-  font-size:15px;
-  background:white;
-  color:var(--text);
-}
-input:focus,select:focus{
-  outline:2px solid #bfdbfe;
-  border-color:var(--blue);
-}
-small,.muted{color:var(--muted)}
-small{font-size:11px}
-button{
-  border:0;
-  border-radius:8px;
-  padding:13px 18px;
-  font-weight:bold;
-  font-size:14px;
-  cursor:pointer;
-}
-.primary{background:var(--blue);color:white}
-.secondary{background:#eaf0ff;color:#1d4ed8}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.summary{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:12px;
-}
-.metric{
-  padding:17px;
-  background:#f8fafc;
-  border:1px solid var(--border);
-  border-radius:10px;
-}
-.metric span{font-size:12px;color:var(--muted)}
-.metric strong{
-  display:block;
-  font-size:21px;
-  margin-top:8px;
-  overflow-wrap:anywhere;
-}
-.total{
-  background:#eaf2ff;
-  border-color:#bfdbfe;
-}
-.total strong{color:#1d4ed8}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{
-  padding:12px 9px;
-  border-bottom:1px solid var(--border);
-  text-align:left;
-}
-th{background:#f8fafc;color:#475569}
-td:last-child,th:last-child{text-align:right}
-tr:last-child td{font-weight:bold}
-.status{
-  padding:15px;
-  border-radius:9px;
-  margin-top:15px;
-  font-weight:bold;
-}
-.good{background:#dcfce7;color:#166534}
-.bad{background:#fee2e2;color:#991b1b}
-.warning{
-  background:#fff7ed;
-  color:#9a3412;
-  padding:13px;
-  border-radius:8px;
-  font-size:13px;
-  line-height:1.6;
-}
-.section-note{font-size:12px;color:var(--muted);margin-top:-7px;margin-bottom:15px}
-.hidden{display:none}
-footer{
-  text-align:center;
-  padding:25px;
-  color:var(--muted);
-  font-size:12px;
-}
-@media(max-width:650px){
-  .grid,.summary{grid-template-columns:1fr}
-  header h1{font-size:23px}
-  .card{padding:16px}
-  table{font-size:11px}
-  th,td{padding:10px 5px}
-}
-@media print{
-  body{background:white}
-  header{background:white;color:black;padding:10px}
-  header p{color:#555}
-  main{margin:10px auto}
-  .no-print,footer{display:none!important}
-  .card{box-shadow:none;break-inside:avoid}
-}
+:root{--navy:#14243b;--blue:#2563eb;--sky:#eaf2ff;--ink:#1f2937;--muted:#64748b;--line:#dbe3ef;--bg:#f5f7fb;--white:#fff;--green:#15803d;--red:#b91c1c;--gold:#a16207;--radius:16px;--shadow:0 8px 28px #14243b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}header{background:linear-gradient(120deg,#14243b,#1d4e89);color:#fff;padding:22px max(18px,calc((100% - 1180px)/2));}header .brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:#fff;color:#1d4e89;display:grid;place-items:center;font-weight:900;font-size:21px}h1{font-size:clamp(24px,4vw,34px);margin:0}header p{margin:5px 0 0;color:#dbeafe}.wrap{max-width:1180px;margin:auto;padding:18px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.nav button,.btn{border:0;border-radius:10px;padding:10px 14px;background:#e7edf7;color:var(--navy);font-weight:700;cursor:pointer}.nav button.active,.btn.primary{background:var(--blue);color:#fff}.btn.secondary{background:#e7edf7;color:var(--navy)}.btn.danger{background:#fee2e2;color:#991b1b}.btn.small{padding:7px 10px;font-size:13px}.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}.card h2,.card h3{margin:0 0 12px;color:var(--navy)}.sub{color:var(--muted);margin-top:-5px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.field{grid-column:span 3}.field.half{grid-column:span 6}.field.full{grid-column:1/-1}label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;color:var(--ink)}input:focus,select:focus{outline:2px solid #93c5fd;border-color:var(--blue)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hint{font-size:12px;color:var(--muted)}.notice{padding:12px 14px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;margin:12px 0}.warning{background:#fffbeb;border-color:#fde68a;color:#854d0e}.success{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.error{background:#fef2f2;border-color:#fecaca;color:#991b1b}.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}.visual{min-height:340px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}.visual canvas{display:block;width:100%;height:100%;min-height:340px}.visual svg{width:100%;height:auto;display:block}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px}.stat strong{display:block;font-size:20px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}.table-wrap{overflow-x:auto}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:700}.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:10px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}.hidden{display:none!important}
+@media(max-width:760px){.field{grid-column:span 6}.field.half{grid-column:1/-1}.split{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.wrap{padding:12px}.card{padding:14px}.nav button{flex:1 1 42%}}
+@media(max-width:420px){.field{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
-
 <body>
-
-<header>
-  <h1>🏗️ BuildVision AI</h1>
-  <p>Smart Residential Construction Cost Estimator</p>
-  <p>Ramanathapuram, Tamil Nadu | India (INR ₹)</p>
-</header>
-
-<main>
-
-<div class="card">
-  <h2>01. Project Information</h2>
-  <div class="grid">
-    <div class="field">
-      <label>Customer Name</label>
-      <input id="customer" placeholder="Enter customer name">
-    </div>
-    <div class="field">
-      <label>Project Location</label>
-      <input id="location" value="Ramanathapuram, Tamil Nadu">
-    </div>
-    <div class="field">
-      <label>Plot Width (feet)</label>
-      <input id="width" type="number" min="1" value="30">
-    </div>
-    <div class="field">
-      <label>Plot Length (feet)</label>
-      <input id="length" type="number" min="1" value="40">
-    </div>
-    <div class="field">
-      <label>Number of Floors</label>
-      <select id="floors">
-        <option value="1">Ground floor only</option>
-        <option value="2" selected>Ground + 1</option>
-        <option value="3">Ground + 2</option>
-        <option value="4">Ground + 3</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Total Built-up Area (sq.ft.)</label>
-      <input id="area" type="number" min="1" value="1500">
-    </div>
-    <div class="field">
-      <label>Bedrooms</label>
-      <select id="bedrooms">
-        <option>1</option><option>2</option>
-        <option selected>3</option><option>4</option>
-        <option>5</option><option>6</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Bathrooms</label>
-      <select id="bathrooms">
-        <option>1</option><option>2</option>
-        <option selected>3</option><option>4</option>
-        <option>5</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Construction Standard</label>
-      <select id="standard">
-        <option>Basic</option>
-        <option selected>Standard</option>
-        <option>Premium</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Customer Budget (₹)</label>
-      <input id="budget" type="number" min="0" value="2500000">
-    </div>
-  </div>
-</div>
-
-<div class="card">
-  <h2>02. Material Price Database</h2>
-  <p class="section-note">
-    Edit these sample rates to match verified local supplier quotations.
-    All rates are in INR.
-  </p>
-  <div class="grid">
-    <div class="field">
-      <label>Cement price (per bag)</label>
-      <input id="cementRate" type="number" value="430" min="0">
-    </div>
-    <div class="field">
-      <label>Steel price (per kg)</label>
-      <input id="steelRate" type="number" value="68" min="0">
-    </div>
-    <div class="field">
-      <label>Brick price (per piece)</label>
-      <input id="brickRate" type="number" value="12" min="0">
-    </div>
-    <div class="field">
-      <label>Sand / M-sand (per cubic ft)</label>
-      <input id="sandRate" type="number" value="55" min="0">
-    </div>
-    <div class="field">
-      <label>Aggregate (per cubic ft)</label>
-      <input id="aggregateRate" type="number" value="50" min="0">
-    </div>
-  </div>
-</div>
-
-<div class="card">
-  <h2>03. Material Consumption Assumptions</h2>
-  <p class="section-note">
-    Editable preliminary planning factors per sq.ft. of built-up area.
-    Actual quantities depend on drawings, specifications and engineering.
-  </p>
-  <div class="grid">
-    <div class="field">
-      <label>Cement (bags / sq.ft.)</label>
-      <input id="cementFactor" type="number" step="0.01" value="0.40" min="0">
-    </div>
-    <div class="field">
-      <label>Steel (kg / sq.ft.)</label>
-      <input id="steelFactor" type="number" step="0.1" value="4" min="0">
-    </div>
-    <div class="field">
-      <label>Bricks (pieces / sq.ft.)</label>
-      <input id="brickFactor" type="number" step="0.1" value="8" min="0">
-    </div>
-    <div class="field">
-      <label>Sand (cubic ft / sq.ft.)</label>
-      <input id="sandFactor" type="number" step="0.1" value="1.5" min="0">
-    </div>
-    <div class="field">
-      <label>Aggregate (cubic ft / sq.ft.)</label>
-      <input id="aggregateFactor" type="number" step="0.1" value="1" min="0">
-    </div>
-  </div>
-</div>
-
-<div class="card">
-  <h2>04. Labour & Other Expenses</h2>
-  <p class="section-note">Editable illustrative rates per built-up sq.ft.</p>
-  <div class="grid">
-    <div class="field">
-      <label>General labour (₹ / sq.ft.)</label>
-      <input id="labour" type="number" value="450" min="0">
-    </div>
-    <div class="field">
-      <label>Electrical work (₹ / sq.ft.)</label>
-      <input id="electrical" type="number" value="120" min="0">
-    </div>
-    <div class="field">
-      <label>Plumbing work (₹ / sq.ft.)</label>
-      <input id="plumbing" type="number" value="100" min="0">
-    </div>
-    <div class="field">
-      <label>Flooring (₹ / sq.ft.)</label>
-      <input id="flooring" type="number" value="140" min="0">
-    </div>
-    <div class="field">
-      <label>Painting (₹ / sq.ft.)</label>
-      <input id="painting" type="number" value="65" min="0">
-    </div>
-    <div class="field">
-      <label>Doors & windows (₹ / sq.ft.)</label>
-      <input id="doors" type="number" value="130" min="0">
-    </div>
-    <div class="field">
-      <label>Other expenses (₹ / sq.ft.)</label>
-      <input id="other" type="number" value="100" min="0">
-    </div>
-    <div class="field">
-      <label>Contingency (%)</label>
-      <input id="contingency" type="number" value="5" min="0" max="100">
-    </div>
-  </div>
-  <div class="warning" style="margin-top:15px">
-    Approvals, taxes, architect fees, structural consultancy,
-    compound walls, borewells and external works may require
-    separate quotations. Do not assume they are included.
-  </div>
-</div>
-
-<div class="card no-print">
-  <h2>05. Generate Construction Estimate</h2>
-  <p class="muted">Check your inputs and calculate the project.</p>
-  <div class="actions">
-    <button class="primary" onclick="calculate()">Calculate My Project</button>
-    <button class="secondary" onclick="window.print()">Print / Save PDF</button>
-    <button class="secondary" onclick="resetProject()">Reset</button>
-  </div>
-</div>
-
-<div id="results" class="hidden">
-
-  <div class="card">
-    <h2>06. Project Cost Summary</h2>
-    <div class="summary">
-      <div class="metric total">
-        <span>Estimated Total Cost</span>
-        <strong id="totalCost">₹0</strong>
-      </div>
-      <div class="metric">
-        <span>Cost Per Sq.Ft.</span>
-        <strong id="perSqft">₹0</strong>
-      </div>
-      <div class="metric">
-        <span>Customer Budget</span>
-        <strong id="budgetDisplay">₹0</strong>
-      </div>
-    </div>
-    <div id="feasibility"></div>
-  </div>
-
-  <div class="card">
-    <h2>07. Material Quantity & Cost Breakdown</h2>
-    <div style="overflow-x:auto">
-      <table>
-        <thead>
-          <tr>
-            <th>Material</th>
-            <th>Estimated Quantity</th>
-            <th>Unit Rate</th>
-            <th>Total Cost</th>
-          </tr>
-        </thead>
-        <tbody id="materialRows"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>08. Labour & Finishing Breakdown</h2>
-    <div style="overflow-x:auto">
-      <table>
-        <thead>
-          <tr><th>Work Category</th><th>Estimated Cost</th></tr>
-        </thead>
-        <tbody id="expenseRows"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>09. Final Project Estimate</h2>
-    <div style="overflow-x:auto">
-      <table>
-        <tbody id="finalRows"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>10. Project Information</h2>
-    <div id="projectSummary" style="line-height:1.9;font-size:14px"></div>
-    <div class="warning" style="margin-top:15px">
-      IMPORTANT: This is a preliminary planning estimate, not an
-      approved bill of quantities, contractor quotation or structural
-      design. Quantities are approximate and must be validated against
-      architectural and structural drawings by qualified professionals.
-      Verify local rates, GST, transport, wastage and scope before
-      making financial or construction decisions.
-    </div>
-  </div>
-
-</div>
-
+<header><div class="brand"><div class="logo">BV</div><div><h1>BuildVision AI</h1><p>Experience your house before it is built · Version 0.3</p></div></div></header>
+<main class="wrap">
+<nav class="nav" aria-label="Main navigation">
+<button class="active" data-tab="studio">3D House Studio</button><button data-tab="cost">Cost Estimator</button><button data-tab="supplier">Supplier Portal</button><button data-tab="admin">Admin Database</button>
+</nav>
+<section id="studio" class="panel active">
+<div class="card"><h2>Design your house</h2><p class="sub">Enter basic dimensions and preferences. The previews update when you press Generate Preview.</p>
+<div class="grid">
+<div class="field"><label for="plotW">Plot width (ft)</label><input id="plotW" type="number" min="10" max="200" value="30"></div>
+<div class="field"><label for="plotL">Plot length (ft)</label><input id="plotL" type="number" min="10" max="300" value="40"></div>
+<div class="field"><label for="houseW">House width (ft)</label><input id="houseW" type="number" min="10" max="150" value="24"></div>
+<div class="field"><label for="houseL">House depth (ft)</label><input id="houseL" type="number" min="10" max="200" value="30"></div>
+<div class="field"><label for="floors">Number of floors</label><select id="floors"><option value="1">Ground floor</option><option value="2" selected>Ground + 1</option><option value="3">Ground + 2</option></select></div>
+<div class="field"><label for="bedrooms">Bedrooms</label><select id="bedrooms"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<div class="field"><label for="bathrooms">Bathrooms</label><select id="bathrooms"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<div class="field"><label for="roof">Roof style</label><select id="roof"><option value="flat">Flat roof</option><option value="sloped">Sloped roof</option></select></div>
+<div class="field"><label for="wallColor">Exterior colour</label><select id="wallColor"><option value="#f1e7d3">Warm ivory</option><option value="#ffffff">White</option><option value="#d6e4ef">Cool grey-blue</option><option value="#d8c2a5">Sand beige</option><option value="#b9c8ad">Sage green</option><option value="#d9b6a8">Terracotta</option></select></div>
+<div class="field"><label for="trimColor">Trim / frame colour</label><select id="trimColor"><option value="#26364a">Charcoal</option><option value="#ffffff">White</option><option value="#754c24">Wood brown</option><option value="#a7a7a7">Silver grey</option></select></div>
+</div><div class="actions"><button class="btn primary" id="generate">Generate 2D + 3D Preview</button><button class="btn secondary" id="saveDesign">Save Design</button><button class="btn secondary" id="loadDesign">Load Saved Design</button></div><div id="studioMessage" aria-live="polite"></div></div>
+<div class="split"><div class="card"><h3>2D conceptual floor plan</h3><p class="hint">Illustrative room arrangement only; not a construction drawing.</p><div class="visual" id="floorPlan"><div class="empty">Generate a preview to see your floor plan.</div></div><div class="stats" style="margin-top:12px"><div class="stat"><strong id="plotArea">1,200</strong><span>Plot area (sq.ft.)</span></div><div class="stat"><strong id="builtArea">1,440</strong><span>Approx. built-up (sq.ft.)</span></div><div class="stat"><strong id="floorCount">2</strong><span>Floors</span></div></div></div>
+<div class="card"><h3>Interactive 3D exterior</h3><p class="hint">Drag to rotate · scroll/pinch to zoom · right-drag to pan.</p><div class="visual" id="threeScene"><div class="empty">3D preview will appear here after generation. An internet connection is required to load the 3D library.</div></div><div class="actions"><button class="btn secondary small" id="resetCamera">Reset 3D View</button></div></div></div>
+<div class="notice warning">Important: These are early-stage visual concepts. They are not architect-approved plans, structural calculations, building-permission drawings or a professional quotation. Confirm setbacks, ventilation, local rules and structural design with a licensed architect/engineer in Tamil Nadu.</div>
+</section>
+<section id="cost" class="panel"><div class="card"><h2>Construction cost estimator</h2><p class="sub">Indicative estimate for Ramanathapuram. Change the rates to match verified local quotations.</p>
+<div class="grid">
+<div class="field half"><label for="projectName">Project / customer name</label><input id="projectName" placeholder="My home project"></div><div class="field half"><label for="location">Project location</label><input id="location" value="Ramanathapuram, Tamil Nadu"></div>
+<div class="field"><label for="builtSqft">Built-up area (sq.ft.)</label><input id="builtSqft" type="number" min="100" value="1500"></div><div class="field"><label for="budget">Your budget (₹)</label><input id="budget" type="number" min="0" value="2500000"></div><div class="field"><label for="standard">Construction standard</label><select id="standard"><option value="basic">Basic</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></div><div class="field"><label for="contingency">Contingency (%)</label><input id="contingency" type="number" min="0" max="30" value="5"></div>
+</div></div>
+<div class="card"><h3>Editable material rates and usage assumptions</h3><p class="hint">Demo assumptions only. Confirm actual rates, GST, transport and quantities with local suppliers and your engineer.</p><div class="table-wrap"><table><thead><tr><th>Item</th><th>Rate</th><th>Unit</th><th>Usage / sq.ft.</th></tr></thead><tbody id="rateRows"></tbody></table></div><div class="grid" style="margin-top:12px"><div class="field"><label for="labourRate">General labour / sq.ft. (₹)</label><input id="labourRate" type="number" value="450"></div><div class="field"><label for="electricalRate">Electrical / sq.ft. (₹)</label><input id="electricalRate" type="number" value="120"></div><div class="field"><label for="plumbingRate">Plumbing / sq.ft. (₹)</label><input id="plumbingRate" type="number" value="100"></div><div class="field"><label for="flooringRate">Flooring / sq.ft. (₹)</label><input id="flooringRate" type="number" value="140"></div><div class="field"><label for="paintingRate">Painting / sq.ft. (₹)</label><input id="paintingRate" type="number" value="65"></div><div class="field"><label for="doorsRate">Doors & windows / sq.ft. (₹)</label><input id="doorsRate" type="number" value="130"></div><div class="field"><label for="otherRate">Other expenses / sq.ft. (₹)</label><input id="otherRate" type="number" value="100"></div></div><div class="actions"><button class="btn primary" id="calculate">Calculate Estimate</button><button class="btn secondary" id="printEstimate">Print / Save PDF</button><button class="btn secondary" id="resetRates">Reset Demo Rates</button></div></div>
+<div class="card"><h3>Estimate result</h3><div id="costResult" class="empty">Enter your details and select Calculate Estimate.</div></div>
+</section>
+<section id="supplier" class="panel"><div class="card"><h2>Supplier quotation submission</h2><p class="sub">Suppliers can submit indicative material rates for review. This demo stores submissions only in this browser.</p><div class="grid">
+<div class="field half"><label for="supplierName">Supplier / business name</label><input id="supplierName" placeholder="Business name"></div><div class="field half"><label for="supplierContact">Contact number / email</label><input id="supplierContact" placeholder="Contact details"></div><div class="field"><label for="supplierCity">City / district</label><input id="supplierCity" value="Ramanathapuram"></div><div class="field"><label for="supplierMaterial">Material</label><select id="supplierMaterial"><option>Cement</option><option>Steel</option><option>Brick</option><option>Sand</option><option>Aggregate</option></select></div><div class="field"><label for="supplierRate">Quoted rate (₹)</label><input id="supplierRate" type="number" min="0" step="0.01" placeholder="0"></div><div class="field"><label for="supplierUnit">Unit</label><select id="supplierUnit"><option>bag</option><option>kg</option><option>piece</option><option>cu.ft.</option></select></div><div class="field full"><label for="supplierNotes">Notes (grade, brand, delivery, taxes, validity)</label><input id="supplierNotes" placeholder="Optional details"></div></div><div class="actions"><button class="btn primary" id="submitQuote">Submit Quotation</button></div><div id="supplierMessage" aria-live="polite"></div></div><div class="card"><h3>My submitted quotations on this device</h3><div id="supplierQuotes" class="empty">No quotations submitted yet.</div></div></section>
+<section id="admin" class="panel"><div class="card"><h2>Admin database</h2><p class="sub">Demo admin controls. The PIN is visible in this front-end code and is not secure authentication.</p><div id="adminLogin"><div class="grid"><div class="field"><label for="adminPin">Demo admin PIN</label><input id="adminPin" type="password" placeholder="Enter demo PIN"></div></div><div class="actions"><button class="btn primary" id="adminUnlock">Unlock Admin</button></div><p class="hint">Demo PIN: <strong>1234</strong>. Replace this with secure server-side authentication before public use.</p></div><div id="adminArea" class="hidden"><div class="notice success">Admin demo unlocked on this browser.</div><h3>Supplier quotations awaiting review</h3><div id="adminQuotes" class="empty">No supplier quotations available.</div><h3 style="margin-top:22px">Current material database</h3><div class="table-wrap"><table><thead><tr><th>Material</th><th>Rate</th><th>Unit</th><th>Usage / sq.ft.</th><th>Action</th></tr></thead><tbody id="adminRates"></tbody></table></div><div class="actions"><button class="btn secondary" id="exportData">Export Local Data (JSON)</button><button class="btn danger" id="clearQuotes">Delete All Quotations</button><button class="btn secondary" id="adminLock">Lock Admin</button></div></div></div></section>
+<div class="footer">BuildVision AI v0.3 · Prototype for learning and planning · Rates and layouts are indicative only.</div>
 </main>
-
-<footer>
-  BuildVision AI © 2026 | Smart Construction Planning Platform
-  <br>Prototype 0.2 | Ramanathapuram, Tamil Nadu
-</footer>
-
 <script>
-const $ = id => document.getElementById(id);
-
-function value(id) {
-  return Number($(id).value);
-}
-
-function money(amount) {
-  return "₹" + Math.round(amount).toLocaleString("en-IN");
-}
-
-function number(amount, decimals=0) {
-  return amount.toLocaleString("en-IN",{
-    minimumFractionDigits:decimals,
-    maximumFractionDigits:decimals
-  });
-}
-
-function calculate() {
-  const area = value("area");
-  const width = value("width");
-  const length = value("length");
-  const floors = value("floors");
-  const budget = value("budget");
-  const contingency = value("contingency");
-
-  const inputIds = [
-    "area","width","length","budget","contingency",
-    "cementRate","steelRate","brickRate","sandRate",
-    "aggregateRate","cementFactor","steelFactor",
-    "brickFactor","sandFactor","aggregateFactor",
-    "labour","electrical","plumbing","flooring",
-    "painting","doors","other"
-  ];
-
-  for(const id of inputIds){
-    const el = $(id);
-    if(el.value.trim()==="" || !Number.isFinite(Number(el.value))
-      || Number(el.value)<0){
-      alert("Please enter valid non-negative numbers in all fields.");
-      el.focus();
-      return;
-    }
-  }
-
-  if(area<=0 || width<=0 || length<=0){
-    alert("Plot dimensions and built-up area must be greater than zero.");
-    return;
-  }
-
-  if(budget<=0 || contingency>100){
-    alert("Enter a valid budget and contingency between 0 and 100%.");
-    return;
-  }
-
-  const plotArea = width * length;
-  const maximumArea = plotArea * floors;
-  const warnings = [];
-
-  if(area > maximumArea){
-    warnings.push("Built-up area exceeds the plot area multiplied by the number of floors. Check the measurements.");
-  }
-
-  if(area > plotArea){
-    warnings.push("Built-up area exceeds ground plot area. Confirm the floor-wise area distribution and permitted coverage.");
-  }
-
-  const materials = [
-    {
-      name:"Cement",
-      qty:area*value("cementFactor"),
-      unit:"bags",
-      rate:value("cementRate")
-    },
-    {
-      name:"Steel",
-      qty:area*value("steelFactor"),
-      unit:"kg",
-      rate:value("steelRate")
-    },
-    {
-      name:"Bricks",
-      qty:area*value("brickFactor"),
-      unit:"pieces",
-      rate:value("brickRate")
-    },
-    {
-      name:"Sand / M-sand",
-      qty:area*value("sandFactor"),
-      unit:"cubic ft",
-      rate:value("sandRate")
-    },
-    {
-      name:"Aggregate",
-      qty:area*value("aggregateFactor"),
-      unit:"cubic ft",
-      rate:value("aggregateRate")
-    }
-  ];
-
-  materials.forEach(m=>{
-    m.qty = Math.ceil(m.qty);
-    m.cost = m.qty*m.rate;
-  });
-
-  const materialTotal = materials.reduce((s,m)=>s+m.cost,0);
-
-  const expenses = [
-    ["General labour",value("labour")],
-    ["Electrical work",value("electrical")],
-    ["Plumbing work",value("plumbing")],
-    ["Flooring",value("flooring")],
-    ["Painting",value("painting")],
-    ["Doors & windows",value("doors")],
-    ["Other expenses",value("other")]
-  ].map(item=>({
-    name:item[0],
-    cost:item[1]*area
-  }));
-
-  const expenseTotal = expenses.reduce((s,e)=>s+e.cost,0);
-  const subtotal = materialTotal+expenseTotal;
-  const reserve = subtotal*contingency/100;
-  const total = subtotal+reserve;
-  const perSqft = total/area;
-  const difference = budget-total;
-
-  $("totalCost").textContent=money(total);
-  $("perSqft").textContent=money(perSqft);
-  $("budgetDisplay").textContent=money(budget);
-
-  let status="";
-  if(difference>=0){
-    status=`<div class="status good">✓ Budget appears sufficient. Estimated balance: ${money(difference)}. Keep your contingency provision intact.</div>`;
-  }else{
-    status=`<div class="status bad">⚠ Budget shortfall: ${money(Math.abs(difference))}. Review project scope and specifications.</div>`;
-  }
-
-  if(warnings.length){
-    status+=`<div class="warning">${warnings.map(w=>"• "+w).join("<br>")}</div>`;
-  }
-
-  $("feasibility").innerHTML=status;
-
-  $("materialRows").innerHTML=materials.map(m=>`
-    <tr>
-      <td>${m.name}</td>
-      <td>${number(m.qty)} ${m.unit}</td>
-      <td>${money(m.rate)}</td>
-      <td>${money(m.cost)}</td>
-    </tr>
-  `).join("")+`
-    <tr><td colspan="3">Material Subtotal</td><td>${money(materialTotal)}</td></tr>
-  `;
-
-  $("expenseRows").innerHTML=expenses.map(e=>`
-    <tr><td>${e.name}</td><td>${money(e.cost)}</td></tr>
-  `).join("")+`
-    <tr><td>Labour & other subtotal</td><td>${money(expenseTotal)}</td></tr>
-  `;
-
-  $("finalRows").innerHTML=`
-    <tr><td>Material cost</td><td>${money(materialTotal)}</td></tr>
-    <tr><td>Labour & other expenses</td><td>${money(expenseTotal)}</td></tr>
-    <tr><td>Subtotal</td><td>${money(subtotal)}</td></tr>
-    <tr><td>Contingency (${contingency}%)</td><td>${money(reserve)}</td></tr>
-    <tr><td>Estimated total</td><td>${money(total)}</td></tr>
-    <tr><td>Budget</td><td>${money(budget)}</td></tr>
-    <tr><td>Budget difference</td><td>${money(difference)}</td></tr>
-  `;
-
-  const customer = $("customer").value.trim() || "Not provided";
-  const location = $("location").value;
-
-  $("projectSummary").innerHTML=`
-    <strong>Customer:</strong> ${escapeHTML(customer)}<br>
-    <strong>Location:</strong> ${escapeHTML(location)}<br>
-    <strong>Plot dimensions:</strong> ${width} × ${length} ft<br>
-    <strong>Plot area:</strong> ${number(plotArea)} sq.ft.<br>
-    <strong>Built-up area:</strong> ${number(area)} sq.ft.<br>
-    <strong>Floors:</strong> ${floors}<br>
-    <strong>Bedrooms:</strong> ${$("bedrooms").value}<br>
-    <strong>Bathrooms:</strong> ${$("bathrooms").value}<br>
-    <strong>Construction standard:</strong> ${$("standard").value}<br>
-    <strong>Estimate generated:</strong> ${new Date().toLocaleDateString("en-IN")}
-  `;
-
-  $("results").classList.remove("hidden");
-  $("results").scrollIntoView({behavior:"smooth"});
-}
-
-function escapeHTML(text){
-  return String(text).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  })[c]);
-}
-
-function resetProject(){
-  if(confirm("Reset all project inputs to the default values?")){
-    location.reload();
-  }
-}
+const $=id=>document.getElementById(id);const STORE={design:'bv03_design',rates:'bv03_rates',quotes:'bv03_quotes'};
+const defaultRates=[{name:'Cement',rate:430,unit:'bag',usage:.40},{name:'Steel',rate:68,unit:'kg',usage:4},{name:'Brick',rate:12,unit:'piece',usage:8},{name:'Sand',rate:55,unit:'cu.ft.',usage:1.5},{name:'Aggregate',rate:50,unit:'cu.ft.',usage:1}];
+let rates=load(STORE.rates,defaultRates),quotes=load(STORE.quotes,[]),sceneApi=null,lastEstimate=null;
+function load(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v??structuredClone(fallback)}catch(e){return structuredClone(fallback)}}function save(k,v){localStorage.setItem(k,JSON.stringify(v))}function money(n){return '₹'+Math.round(n).toLocaleString('en-IN')}function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function msg(id,text,type='notice'){ $(id).innerHTML=`<div class="notice ${type}">${safe(text)}</div>` }
+// Navigation
+ document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='studio'&&sceneApi)sceneApi.resize()}));
+function getDesign(){return {plotW:+$('plotW').value,plotL:+$('plotL').value,houseW:+$('houseW').value,houseL:+$('houseL').value,floors:+$('floors').value,bedrooms:+$('bedrooms').value,bathrooms:+$('bathrooms').value,roof:$('roof').value,wallColor:$('wallColor').value,trimColor:$('trimColor').value}}
+function validDesign(d){return d.plotW>=10&&d.plotL>=10&&d.houseW>=10&&d.houseL>=10&&d.houseW<=d.plotW&&d.houseL<=d.plotL&&d.floors>=1&&d.floors<=3}
+function makePlan(d){const W=600,H=430,pad=35,scale=Math.min((W-pad*2)/d.houseW,(H-pad*2)/d.houseL),w=d.houseW*scale,h=d.houseL*scale,x=(W-w)/2,y=(H-h)/2;let rooms=[];let cols=2,rows=Math.ceil((d.bedrooms+2)/cols),cellW=w/cols,cellH=h/rows;let labels=['Living','Kitchen',...Array.from({length:d.bedrooms},(_,i)=>'Bedroom '+(i+1)),'Bath','Utility'];let idx=0;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(idx>=labels.length)continue;let rx=x+c*cellW,ry=y+r*cellH;rooms.push(`<rect x="${rx}" y="${ry}" width="${cellW}" height="${cellH}" fill="${idx===0?'#dbeafe':idx===1?'#fef3c7':'#f1f5f9'}" stroke="#475569" stroke-width="2"/><text x="${rx+cellW/2}" y="${ry+cellH/2}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.min(14,cellW/7)}" fill="#1e293b">${safe(labels[idx++])}</text>`)}return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Conceptual floor plan"><rect x="${x-9}" y="${y-9}" width="${w+18}" height="${h+18}" fill="#fff" stroke="#1e293b" stroke-width="5"/>${rooms.join('')}<text x="${W/2}" y="22" text-anchor="middle" font-size="14" fill="#475569">Concept layout · ${d.houseW} ft × ${d.houseL} ft</text><text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="11" fill="#64748b">Illustrative only — room sizes and circulation need professional design</text></svg>`}
+async function build3D(d){const host=$('threeScene');host.innerHTML='';try{const THREE=await import('three');const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');if(sceneApi){sceneApi.stop();sceneApi.renderer.dispose();host.innerHTML=''}const scene=new THREE.Scene();scene.background=new THREE.Color('#eaf2fb');scene.fog=new THREE.Fog('#eaf2fb',80,180);const camera=new THREE.PerspectiveCamera(45,host.clientWidth/340,.1,300);camera.position.set(42,32,48);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,340);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,5,0);controls.maxPolarAngle=Math.PI/2.05;scene.add(new THREE.HemisphereLight(0xffffff,0x718096,2));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(25,45,20);sun.castShadow=true;scene.add(sun);const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat('#dce8d5'));ground.rotation.x=-Math.PI/2;ground.position.y=-.15;ground.receiveShadow=true;scene.add(ground);const group=new THREE.Group();scene.add(group);const w=d.houseW*.3,depth=d.houseL*.3,floorH=3.1,totalH=floorH*d.floors,wall=mat(d.wallColor),trim=mat(d.trimColor),glass=new THREE.MeshStandardMaterial({color:'#91c9e8',metalness:.15,roughness:.2});function box(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;group.add(o);return o}
+// Main building volume with front facade openings represented by contrasting frames.
+box(0,totalH/2,0,w,totalH,depth,wall);box(0,.12,0,w+.8,.24,depth+.8,trim);
+// Front facade windows and door; overlay details are intentionally conceptual.
+const frontZ=depth/2+.035;const doorW=Math.max(1.05,w*.13),doorH=2.25;box(0,doorH/2,frontZ,doorW,doorH,.09,trim);box(0,doorH/2,frontZ+.06,doorW*.82,doorH*.94,.04,mat('#9a6b43'));
+for(let level=0;level<d.floors;level++){const cy=level*floorH+1.75;for(let side of [-1,1]){const wx=side*w*.28;box(wx,cy,frontZ, w*.22,1.15,.08,trim);box(wx,cy,frontZ+.055,w*.19,.98,.035,glass)}const sideX=w/2+.04;for(let z of [-depth*.25,depth*.25]){box(sideX,cy,z,.08,1.1,depth*.2,trim);box(sideX+.045,cy,z,.035,.94,depth*.17,glass)}}
+// Horizontal floor bands and parapet.
+for(let level=1;level<d.floors;level++)box(0,level*floorH,0,w+.25,.16,depth+.25,trim);box(0,totalH+.25,0,w+.5,.5,depth+.5,trim);
+if(d.roof==='sloped'){const roofMat=mat('#64748b');const roof1=new THREE.Mesh(new THREE.BoxGeometry(w+.8,.18,depth*.55),roofMat);roof1.position.set(0,totalH+.75,-depth*.22);roof1.rotation.x=-.28;group.add(roof1);const roof2=new THREE.Mesh(new THREE.BoxGeometry(w+.8,.18,depth*.55),roofMat);roof2.position.set(0,totalH+.75,depth*.22);roof2.rotation.x=.28;group.add(roof2)}
+// Small front steps and entry path.
+box(0,.18,frontZ+1,.22,.36,1.8,trim);box(0,.08,frontZ+2.3,2.6,.16,2.2,mat('#c5cbd3'));
+const grid=new THREE.GridHelper(100,50,'#aab7c7','#d1d9e3');grid.position.y=-.12;scene.add(grid);camera.position.set(w*1.7,totalH*1.6+10,depth*2.1);controls.target.set(0,totalH*.48,0);controls.update();let raf;function animate(){raf=requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();sceneApi={renderer,camera,controls,stop(){cancelAnimationFrame(raf)},resize(){const width=host.clientWidth;if(!width)return;camera.aspect=width/340;camera.updateProjectionMatrix();renderer.setSize(width,340)},reset(){camera.position.set(w*1.7,totalH*1.6+10,depth*2.1);controls.target.set(0,totalH*.48,0);controls.update()}};window.addEventListener('resize',sceneApi.resize,{passive:true});}catch(err){console.error(err);host.innerHTML='<div class="empty">3D preview could not load. Check your internet connection and make sure your browser allows WebGL and external CDN scripts.</div>'}}
+function generate(){const d=getDesign();if(!validDesign(d)){msg('studioMessage','Please check dimensions. House width and depth must fit inside the plot, and all dimensions must be at least 10 ft.','error');return}const plot=d.plotW*d.plotL,foot=d.houseW*d.houseL,built=foot*d.floors;$('plotArea').textContent=plot.toLocaleString('en-IN');$('builtArea').textContent=built.toLocaleString('en-IN');$('floorCount').textContent=d.floors;$('floorPlan').innerHTML=makePlan(d);$('builtSqft').value=built;build3D(d);msg('studioMessage','Your conceptual 2D and 3D previews have been generated. You can customise colours and generate again.','success')}
+$('generate').addEventListener('click',generate);$('resetCamera').addEventListener('click',()=>sceneApi?.reset());$('saveDesign').addEventListener('click',()=>{const d=getDesign();if(!validDesign(d)){msg('studioMessage','Correct the dimensions before saving.','error');return}save(STORE.design,d);msg('studioMessage','Design saved in this browser.','success')});$('loadDesign').addEventListener('click',()=>{const d=load(STORE.design,null);if(!d){msg('studioMessage','No saved design found on this browser.','warning');return}Object.entries(d).forEach(([k,v])=>{const el=$(''+k);if(el)el.value=v});generate()});
+function renderRates(){ $('rateRows').innerHTML=rates.map((r,i)=>`<tr><td>${safe(r.name)}</td><td><input aria-label="${safe(r.name)} rate" type="number" min="0" step=".01" data-rate="${i}" value="${r.rate}"></td><td>${safe(r.unit)}</td><td><input aria-label="${safe(r.name)} usage per square foot" type="number" min="0" step=".01" data-usage="${i}" value="${r.usage}"></td></tr>`).join('');document.querySelectorAll('[data-rate]').forEach(el=>el.addEventListener('change',()=>{rates[+el.dataset.rate].rate=Math.max(0,+el.value||0);save(STORE.rates,rates);renderAdminRates()}));document.querySelectorAll('[data-usage]').forEach(el=>el.addEventListener('change',()=>{rates[+el.dataset.usage].usage=Math.max(0,+el.value||0);save(STORE.rates,rates)}))}
+function calculate(){const area=+$('builtSqft').value,budget=+$('budget').value,cont=Math.max(0,Math.min(30,+$('contingency').value||0))/100;if(area<100||!Number.isFinite(area)){ $('costResult').innerHTML='<div class="notice error">Enter a valid built-up area of at least 100 sq.ft.</div>';return}let material=0,lines=[];rates.forEach(r=>{const qty=area*r.usage,cost=qty*r.rate;material+=cost;lines.push({name:r.name,qty,unit:r.unit,cost})});const otherKeys=[['General labour','labourRate'],['Electrical','electricalRate'],['Plumbing','plumbingRate'],['Flooring','flooringRate'],['Painting','paintingRate'],['Doors & windows','doorsRate'],['Other expenses','otherRate']];let other=0;otherKeys.forEach(([name,id])=>{const cost=area*Math.max(0,+$(id).value||0);other+=cost;lines.push({name,qty:area,unit:'sq.ft.',cost})});const subtotal=material+other,extra=subtotal*cont,total=subtotal+extra;lastEstimate={project:$('projectName').value,location:$('location').value,area,budget,material,other,extra,total,lines};const status=budget>0?(total<=budget?'Within entered budget':'May exceed entered budget'):'Budget not provided';$('costResult').innerHTML=`<div class="stats"><div class="stat"><strong>${money(total)}</strong><span>Indicative total</span></div><div class="stat"><strong>${money(material)}</strong><span>Materials</span></div><div class="stat"><strong>${money(other+extra)}</strong><span>Labour, services & contingency</span></div></div><div class="notice ${budget>0&&total<=budget?'success':'warning'}" style="margin-top:14px">${safe(status)}${budget>0?` · Budget: ${money(budget)} · Difference: ${money(Math.abs(budget-total))}`:''}</div><div class="table-wrap"><table><thead><tr><th>Cost item</th><th>Estimated quantity</th><th>Estimated cost</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${safe(l.name)}</td><td>${l.qty.toLocaleString('en-IN',{maximumFractionDigits:1})} ${safe(l.unit)}</td><td>${money(l.cost)}</td></tr>`).join('')}<tr><td>Subtotal</td><td>—</td><td>${money(subtotal)}</td></tr><tr><td>Contingency (${(cont*100).toFixed(1)}%)</td><td>—</td><td>${money(extra)}</td></tr><tr><th>Total</th><th></th><th>${money(total)}</th></tr></tbody></table></div><p class="hint">This is a rough planning estimate, not a BOQ or contractor quote. It excludes or may not fully account for land, approvals, architect/engineer fees, taxes, transport, site conditions, foundation variation, compound wall, borewell, interiors and other project-specific items.</p>`}
+$('calculate').addEventListener('click',calculate);$('printEstimate').addEventListener('click',()=>{if(!lastEstimate)calculate();window.print()});$('resetRates').addEventListener('click',()=>{rates=structuredClone(defaultRates);save(STORE.rates,rates);renderRates();msg('costResult','Demo material rates restored. Calculate again to refresh the estimate.','success')});
+function renderQuotes(){if(!quotes.length){$('supplierQuotes').innerHTML='<div class="empty">No quotations submitted yet.</div>';$('adminQuotes').innerHTML='<div class="empty">No supplier quotations available.</div>';return}$('supplierQuotes').innerHTML=quoteTable(quotes,false);$('adminQuotes').innerHTML=quoteTable(quotes,true)}function quoteTable(arr,admin){return `<div class="table-wrap"><table><thead><tr><th>Supplier</th><th>Material</th><th>Rate</th><th>Location</th><th>Status</th>${admin?'<th>Review</th>':''}</tr></thead><tbody>${arr.map(q=>`<tr><td>${safe(q.name)}<br><span class="hint">${safe(q.contact)}</span></td><td>${safe(q.material)}<br><span class="hint">${safe(q.notes)}</span></td><td>${money(q.rate)} / ${safe(q.unit)}</td><td>${safe(q.city)}</td><td><span class="pill">${safe(q.status)}</span></td>${admin?`<td>${q.status==='Pending'?`<button class="btn small primary" data-approve="${q.id}">Approve</button> <button class="btn small danger" data-reject="${q.id}">Reject</button>`:'Reviewed'}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
+$('submitQuote').addEventListener('click',()=>{const name=$('supplierName').value.trim(),contact=$('supplierContact').value.trim(),rate=+$('supplierRate').value;if(!name||!contact||!rate||rate<=0){msg('supplierMessage','Please enter supplier name, contact details and a valid rate.','error');return}quotes.unshift({id:Date.now(),name,contact,city:$('supplierCity').value.trim(),material:$('supplierMaterial').value,rate,unit:$('supplierUnit').value,notes:$('supplierNotes').value.trim(),status:'Pending',submitted:new Date().toISOString()});save(STORE.quotes,quotes);renderQuotes();msg('supplierMessage','Quotation submitted for review on this device.','success');$('supplierRate').value='';$('supplierNotes').value=''});
+function renderAdminRates(){$('adminRates').innerHTML=rates.map((r,i)=>`<tr><td>${safe(r.name)}</td><td>${money(r.rate)}</td><td>${safe(r.unit)}</td><td>${r.usage}</td><td><button class="btn small secondary" data-edit-rate="${i}">Edit</button></td></tr>`).join('');document.querySelectorAll('[data-edit-rate]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.editRate;const nr=prompt('Enter new rate for '+rates[i].name+' (₹ per '+rates[i].unit+')',rates[i].rate);if(nr===null)return;const n=Number(nr);if(!Number.isFinite(n)||n<0){alert('Enter a valid non-negative rate.');return}rates[i].rate=n;save(STORE.rates,rates);renderRates();renderAdminRates()}))}
+$('adminUnlock').addEventListener('click',()=>{if($('adminPin').value==='1234'){$('adminLogin').classList.add('hidden');$('adminArea').classList.remove('hidden');renderAdminRates();renderQuotes()}else alert('Incorrect demo PIN.')});$('adminLock').addEventListener('click',()=>{$('adminArea').classList.add('hidden');$('adminLogin').classList.remove('hidden');$('adminPin').value=''});document.addEventListener('click',e=>{if(e.target.matches('[data-approve],[data-reject]')){const id=Number(e.target.dataset.approve||e.target.dataset.reject),q=quotes.find(x=>x.id===id);if(!q)return;q.status=e.target.hasAttribute('data-approve')?'Approved':'Rejected';save(STORE.quotes,quotes);renderQuotes()}});$('clearQuotes').addEventListener('click',()=>{if(confirm('Delete all locally saved supplier quotations?')){quotes=[];save(STORE.quotes,quotes);renderQuotes()}});$('exportData').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({design:load(STORE.design,null),rates,quotes},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='buildvision-local-data.json';a.click();URL.revokeObjectURL(url)});
+renderRates();renderQuotes();renderAdminRates();generate();
 </script>
-
-</body>
-</html>
+</body></html>
