@@ -338,7 +338,7 @@ async function renderTour3D(){
     if(right>.08)box(door+gap/2+right/2,wallH/2,z,right,wallH,wallT,wallMat);
     box(door,wallH-.13,z,gap,.26,wallT,wallMat);
     box(door-gap/2+.045,1.04,z,.07,2.08,.16,darkWood);box(door+gap/2-.045,1.04,z,.07,2.08,.16,darkWood);
-    if(opening.owner){const hinge=new THREE.Group();hinge.position.set(door-gap/2+.045,0,z);const leaf=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.08,gap-.09),2.04,.055),wood);leaf.position.set((gap-.09)/2,1.02,0);leaf.castShadow=true;leaf.receiveShadow=true;hinge.add(leaf);scene.add(hinge);tourDoorRuntime.push({floor:roomFloor,roomId:r.id,axis:'z',x:door,z,gap,hinge,open:false,sign:side==='top'?1:-1});}
+    if(opening.owner){const hinge=new THREE.Group();hinge.position.set(door-gap/2+.045,0,z);const leaf=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.08,gap-.09),2.04,.055),wood);leaf.position.set((gap-.09)/2,1.02,0);leaf.castShadow=true;leaf.receiveShadow=true;hinge.add(leaf);scene.add(hinge);tourDoorRuntime.push({floor:roomFloor,roomId:r.id,axis:'z',x:door,z,gap,hinge,open:false,sign:side==='top'?-1:1});}
     box(door,2.08,z,gap,.08,.16,trim);
    }
    function wallZ(x,side){
@@ -352,7 +352,7 @@ async function renderTour3D(){
     if(back>.08)box(x,wallH/2,door+gap/2+back/2,wallT,wallH,back,wallMat);
     box(x,wallH-.13,door,wallT,.26,gap,wallMat);
     box(x,1.04,door-gap/2+.045,.16,2.08,.07,darkWood);box(x,1.04,door+gap/2-.045,.16,2.08,.07,darkWood);
-    if(opening.owner){const hinge=new THREE.Group();hinge.position.set(x,0,door-gap/2+.045);const leaf=new THREE.Mesh(new THREE.BoxGeometry(.055,2.04,Math.max(.08,gap-.09)),wood);leaf.position.set(0,1.02,(gap-.09)/2);leaf.castShadow=true;leaf.receiveShadow=true;hinge.add(leaf);scene.add(hinge);tourDoorRuntime.push({floor:roomFloor,roomId:r.id,axis:'x',x,z:door,gap,hinge,open:false,sign:side==='left'?-1:1});}
+    if(opening.owner){const hinge=new THREE.Group();hinge.position.set(x,0,door-gap/2+.045);const leaf=new THREE.Mesh(new THREE.BoxGeometry(.055,2.04,Math.max(.08,gap-.09)),wood);leaf.position.set(0,1.02,(gap-.09)/2);leaf.castShadow=true;leaf.receiveShadow=true;hinge.add(leaf);scene.add(hinge);tourDoorRuntime.push({floor:roomFloor,roomId:r.id,axis:'x',x,z:door,gap,hinge,open:false,sign:side==='left'?1:-1});}
    }
    wallX(z0,'top');wallX(z1,'bottom');wallZ(x0,'left');wallZ(x1,'right');
    // Basic room-specific furnishings, placed clear of the walking centre where possible.
