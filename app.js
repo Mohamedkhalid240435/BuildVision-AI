@@ -345,8 +345,8 @@ async function renderTour3D(){
    function wallZ(x,side){
     const neighbour=roomRects.find(q=>q.floor===roomFloor&&q.roomIndex!==roomIndex&&Math.abs((side==='left'?q.x1:q.x0)-x)<.06&&Math.min(z1,q.z1)-Math.max(z0,q.z0)>.9);
     let opening=null;
-    if(doorSpec?.side===side)opening={center:(z0+z1)/2,gap:explicitGap};
-    else if(neighbour){const lo=Math.max(z0,neighbour.z0),hi=Math.min(z1,neighbour.z1);opening={center:(lo+hi)/2,gap:Math.min(.92,hi-lo-.12)};}
+    if(doorSpec?.side===side)opening={center:(z0+z1)/2,gap:explicitGap,owner:true};
+    else if(neighbour){const lo=Math.max(z0,neighbour.z0),hi=Math.min(z1,neighbour.z1);opening={center:(lo+hi)/2,gap:Math.min(.92,hi-lo-.12),owner:roomIndex<neighbour.roomIndex};}
     if(!opening||opening.gap<.65){box(x,wallH/2,(z0+z1)/2,wallT,wallH,rd,wallMat);return;}
     const door=opening.center,gap=opening.gap,front=door-gap/2-z0,back=z1-(door+gap/2);
     if(front>.08)box(x,wallH/2,z0+front/2,wallT,wallH,front,wallMat);
