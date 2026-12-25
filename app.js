@@ -329,8 +329,8 @@ async function renderTour3D(){
    function wallX(z,side){
     const neighbour=roomRects.find(q=>q.floor===roomFloor&&q.roomIndex!==roomIndex&&Math.abs((side==='top'?q.z1:q.z0)-z)<.06&&Math.min(x1,q.x1)-Math.max(x0,q.x0)>.9);
     let opening=null;
-    if(doorSpec?.side===side)opening={center:(x0+x1)/2,gap:explicitGap};
-    else if(neighbour){const lo=Math.max(x0,neighbour.x0),hi=Math.min(x1,neighbour.x1);opening={center:(lo+hi)/2,gap:Math.min(.92,hi-lo-.12)};}
+    if(doorSpec?.side===side)opening={center:(x0+x1)/2,gap:explicitGap,owner:true};
+    else if(neighbour){const lo=Math.max(x0,neighbour.x0),hi=Math.min(x1,neighbour.x1);opening={center:(lo+hi)/2,gap:Math.min(.92,hi-lo-.12),owner:roomIndex<neighbour.roomIndex};}
     if(!opening||opening.gap<.65){box((x0+x1)/2,wallH/2,z,rw,wallH,wallT,wallMat);return;}
     const door=opening.center,gap=opening.gap,left=door-gap/2-x0,right=x1-(door+gap/2);
     if(left>.08)box(x0+left/2,wallH/2,z,left,wallH,wallT,wallMat);
@@ -339,7 +339,7 @@ async function renderTour3D(){
     box(door-gap/2+.045,1.04,z,.07,2.08,.16,darkWood);box(door+gap/2-.045,1.04,z,.07,2.08,.16,darkWood);
     // Show the door leaf swung open into the room, not blocking the walking opening.
     const swing=side==='top'?1:-1;
-    box(door-gap/2+.045,1.02,z+swing*gap*.42,.06,2.04,gap*.84,wood);
+    if(opening.owner)box(door-gap/2+.045,1.02,z+swing*gap*.42,.06,2.04,gap*.84,wood);
     box(door,2.08,z,gap,.08,.16,trim);
    }
    function wallZ(x,side){
@@ -354,7 +354,7 @@ async function renderTour3D(){
     box(x,wallH-.13,door,wallT,.26,gap,wallMat);
     box(x,1.04,door-gap/2+.045,.16,2.08,.07,darkWood);box(x,1.04,door+gap/2-.045,.16,2.08,.07,darkWood);
     const swing=side==='left'?1:-1;
-    box(x+swing*gap*.42,1.02,door-gap/2+.045,gap*.84,2.04,.06,wood);
+    if(opening.owner)box(x+swing*gap*.42,1.02,door-gap/2+.045,gap*.84,2.04,.06,wood);
    }
    wallX(z0,'top');wallX(z1,'bottom');wallZ(x0,'left');wallZ(x1,'right');
    // Basic room-specific furnishings, placed clear of the walking centre where possible.
