@@ -76,9 +76,9 @@ function render(){
  svg+='</svg>';host.innerHTML=svg;const el=$('bv15Svg');
  el.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});
  el.addEventListener('drop',e=>{e.preventDefault();const type=e.dataTransfer.getData('text/bv15-type');if(!type)return;const q=point(e,el),x=(q.x-ox)/s,y=(q.y-oy)/s,r=rs.find(a=>x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h);if(!r)return say('Drop furniture inside a room.');add(type,r,x,y)});
- el.querySelectorAll('[data-furn]').forEach(g=>g.addEventListener('pointerdown',e=>{e.preventDefault();selected=g.dataset.furn;drag={id:selected};render()}));
+ el.querySelectorAll('[data-furn]').forEach(g=>g.addEventListener('pointerdown',e=>{e.preventDefault();selected=g.dataset.furn;drag={id:selected};g.querySelector('rect').setAttribute('stroke','#174bd6');g.querySelector('rect').setAttribute('stroke-width','4');try{el.setPointerCapture(e.pointerId)}catch{}}));
  el.addEventListener('pointermove',e=>{if(!drag)return;const p=placed().find(x=>x.id===drag.id),r=rs.find(x=>x.id===p?.roomId);if(!p||!r)return;const q=point(e,el),x=(q.x-ox)/s,y=(q.y-oy)/s;p.x=Math.max(r.x,Math.min(r.x+r.w-p.w,x-p.w/2));p.y=Math.max(r.y,Math.min(r.y+r.h-p.d,y-p.d/2));drawSelected(el,p,ox,oy,s)});
- el.addEventListener('pointerup',()=>{if(drag){drag=null;save();render()}});el.addEventListener('pointerleave',()=>{if(drag){drag=null;save();render()}});
+ el.addEventListener('pointerup',()=>{if(drag){drag=null;save();render()}});el.addEventListener('pointercancel',()=>{if(drag){drag=null;save();render()}});
 }
 function drawSelected(svg,p,ox,oy,s){const g=svg.querySelector('[data-furn="'+p.id+'"]');if(!g)return;const r=g.querySelector('rect'),t=g.querySelectorAll('text');r.setAttribute('x',ox+p.x*s);r.setAttribute('y',oy+p.y*s);r.setAttribute('width',p.w*s);r.setAttribute('height',p.d*s);t[0].setAttribute('x',ox+(p.x+p.w/2)*s);t[0].setAttribute('y',oy+(p.y+p.d/2)*s);t[1].setAttribute('x',ox+(p.x+p.w/2)*s);t[1].setAttribute('y',oy+(p.y+p.d/2)*s+13)}
 function point(e,svg){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
