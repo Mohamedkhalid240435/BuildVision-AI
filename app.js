@@ -319,6 +319,7 @@ async function renderTour3D(){
   const wallTex=makeSurfaceTexture(THREE,'plaster',interiorSettings.interiorWall||'#eee8dc');const wallMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:.88});tourWallMaterial=wallMat;tourFloorMaterials=[];
   const loadTourMap=(src,target,rx=2,ry=2)=>{if(!src)return;new THREE.TextureLoader().load(src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=renderer.capabilities.getMaxAnisotropy();target.map=t;target.needsUpdate=true},undefined,e=>console.warn('Home Tour texture failed',e))};loadTourMap(bv13WallTextureSource,wallMat,2,2);const trim=new THREE.MeshStandardMaterial({color:'#f8f6f0',roughness:.72});const wood=new THREE.MeshStandardMaterial({color:'#80583b',roughness:.55});const darkWood=new THREE.MeshStandardMaterial({color:'#51392b',roughness:.58});const glass=new THREE.MeshPhysicalMaterial({color:'#9acfe4',roughness:.12,metalness:.04,transparent:true,opacity:.58});const metal=new THREE.MeshStandardMaterial({color:'#87949b',metalness:.65,roughness:.28});
   let roomYOffset=0;const boxes=[];function box(x,y,z,sx,sy,sz,mat,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.025,sx),Math.max(.025,sy),Math.max(.025,sz)),mat);o.position.set(x,y+roomYOffset,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);boxes.push(o);return o}
+  const tourDoorRuntime=[];
   const roomRects=rooms.map((r,i)=>({r,i,floor:r._floor||0,roomIndex:r._index??i,floorY:(r._floor||0)*floorHeight,x0:-houseW*scale/2+r.x*scale,x1:-houseW*scale/2+(r.x+r.w)*scale,z0:-houseD*scale/2+r.y*scale,z1:-houseD*scale/2+(r.y+r.h)*scale}));
   const floorMatBase=new THREE.MeshStandardMaterial({color:interiorSettings.floorFinish||'#d6d0c6',roughness:.58});
   roomRects.forEach(({r,x0,x1,z0,z1,floorY},i)=>{roomYOffset=floorY;const rw=Math.max(.2,x1-x0),rd=Math.max(.2,z1-z0);const tex=makeSurfaceTexture(THREE,'tile',interiorSettings.floorFinish||'#d6d0c6');tex.repeat.set(Math.max(1,rw/1.5),Math.max(1,rd/1.5));const fm=new THREE.MeshStandardMaterial({map:tex,roughness:.58});tourFloorMaterials.push(fm);loadTourMap(bv13FloorTextureSource,fm,Math.max(1,rw/1.5),Math.max(1,rd/1.5));box((x0+x1)/2,-.09,(z0+z1)/2,rw,.18,rd,fm,false);box((x0+x1)/2,wallH+.08,(z0+z1)/2,rw,.16,rd,trim,false);
@@ -337,9 +338,7 @@ async function renderTour3D(){
     if(right>.08)box(door+gap/2+right/2,wallH/2,z,right,wallH,wallT,wallMat);
     box(door,wallH-.13,z,gap,.26,wallT,wallMat);
     box(door-gap/2+.045,1.04,z,.07,2.08,.16,darkWood);box(door+gap/2-.045,1.04,z,.07,2.08,.16,darkWood);
-    // Show the door leaf swung open into the room, not blocking the walking opening.
-    const swing=side==='top'?1:-1;
-    if(opening.owner)box(door-gap/2+.045,1.02,z+swing*gap*.42,.06,2.04,gap*.84,wood);
+    if(opening.owner){const hinge=new THREE.Group();hinge.position.set(door-gap/2+.045,0,z);const leaf=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.08,gap-.09),2.04,.055),wood);leaf.position.set((gap-.09)/2,1.02,0);leaf.castShadow=true;leaf.receiveShadow=true;hinge.add(leaf);scene.add(hinge);tourDoorRuntime.push({floor:roomFloor,roomId:r.id,axis:'z',x:door,z,gap,hinge,open:false,sign:side==='top'?1:-1});}
     box(door,2.08,z,gap,.08,.16,trim);
    }
    function wallZ(x,side){
@@ -353,6 +352,7 @@ async function renderTour3D(){
     if(back>.08)box(x,wallH/2,door+gap/2+back/2,wallT,wallH,back,wallMat);
     box(x,wallH-.13,door,wallT,.26,gap,wallMat);
     box(x,1.04,door-gap/2+.045,.16,2.08,.07,darkWood);box(x,1.04,door+gap/2-.045,.16,2.08,.07,darkWood);
+    if(opening.owner){const hinge=new THREE.Group();hinge.position.set(x,0,door-gap/2+.045);const leaf=new THREE.Mesh(new THREE.BoxGeometry(.055,2.04,Math.max(.08,gap-.09)),wood);leaf.position.set(0,1.02,(gap-.09)/2);leaf.castShadow=true;leaf.receiveShadow=true;hinge.add(leaf);scene.add(hinge);tourDoorRuntime.push({floor:roomFloor,roomId:r.id,axis:'x',x,z:door,gap,hinge,open:false,sign:side==='left'?-1:1});}
     const swing=side==='left'?1:-1;
     if(opening.owner)box(x+swing*gap*.42,1.02,door-gap/2+.045,gap*.84,2.04,.06,wood);
    }
@@ -467,7 +467,27 @@ async function renderTour3D(){
   let px=0,pz=walkPlotD/2+1.1;camera.position.set(px,1.62,pz);
   function activeRect(x,z){return roomRects.find(q=>q.floor===currentFloorLevel&&x>=q.x0&&x<=q.x1&&z>=q.z0&&z<=q.z1)}
   function canCross(a,b,x,z){const half=.39;if(Math.abs(a.x1-b.x0)<.18||Math.abs(b.x1-a.x0)<.18){const lo=Math.max(a.z0,b.z0),hi=Math.min(a.z1,b.z1);if(hi<=lo)return false;const za=(a.z0+a.z1)/2,zb=(b.z0+b.z1)/2;return Math.abs(z-za)<half&&Math.abs(z-zb)<half&&z>=lo&&z<=hi;}if(Math.abs(a.z1-b.z0)<.18||Math.abs(b.z1-a.z0)<.18){const lo=Math.max(a.x0,b.x0),hi=Math.min(a.x1,b.x1);if(hi<=lo)return false;const xa=(a.x0+a.x1)/2,xb=(b.x0+b.x1)/2;return Math.abs(x-xa)<half&&Math.abs(x-xb)<half&&x>=lo&&x<=hi;}return false}
-  function move(dx,dz){const nx=px+dx,nz=pz+dz,from=activeRect(px,pz),to=activeRect(nx,nz);const inPlot=Math.abs(nx)<=walkPlotW/2-.25&&nz>=-walkPlotD/2+.25&&nz<=walkPlotD/2+2.8;let allowed=false;if(inPlot){if(!from&&!to)allowed=true;else if(from&&to&&(to===from||canCross(from,to,nx,nz)))allowed=true;else if(!from&&to){const cx=(to.x0+to.x1)/2,cz=(to.z0+to.z1)/2;const nearDoor=((Math.abs(nz-to.z0)<.62||Math.abs(nz-to.z1)<.62)&&nx>=to.x0-.15&&nx<=to.x1+.15)||((Math.abs(nx-to.x0)<.62||Math.abs(nx-to.x1)<.62)&&nz>=to.z0-.15&&nz<=to.z1+.15);allowed=nearDoor;}else if(from&&!to){const cx=(from.x0+from.x1)/2,cz=(from.z0+from.z1)/2;const nearExit=((Math.abs(nz-from.z0)<.62||Math.abs(nz-from.z1)<.62)&&nx>=from.x0-.15&&nx<=from.x1+.15)||((Math.abs(nx-from.x0)<.62||Math.abs(nx-from.x1)<.62)&&nz>=from.z0-.15&&nz<=from.z1+.15);allowed=nearExit;}}if(allowed){px=nx;pz=nz;}camera.position.set(px,1.62+currentFloorLevel*floorHeight,pz);const found=activeRect(px,pz);if(found){tourRoomIndex=found.roomIndex;$('tourRoomSelect').value=found.floor+':'+found.roomIndex;$('tourRoomName').textContent=found.r.name||'Room '+(found.roomIndex+1);$('tourRoomMeta').textContent=`Floor ${found.floor+1} · ${found.r.w} × ${found.r.h} ft · ${(found.r.w*found.r.h).toLocaleString('en-IN')} sq.ft. · Actual-scale preview`;}else{$('tourRoomName').textContent='Outside · Full exterior';$('tourRoomMeta').textContent='Walk from the front gate to the entrance. Press E in the staircase to change floors.';}}
+  function showDoorPrompt(door){
+   if($('bv21DoorPrompt'))return;
+   const prompt=document.createElement('div');prompt.id='bv21DoorPrompt';prompt.className='bv21-door-prompt';
+   prompt.innerHTML='<div><strong>Door ahead</strong><p>Would you like to open this room door?</p><div><button type="button" id="bv21DoorYes" class="btn primary">Yes, open door</button><button type="button" id="bv21DoorNo" class="btn secondary">No, keep closed</button></div></div>';
+   host.appendChild(prompt);
+   $('bv21DoorYes').onclick=()=>{door.open=true;const start=door.hinge.rotation.y,target=door.sign*Math.PI/2,t0=performance.now();const animateDoor=now=>{const t=Math.min(1,(now-t0)/320);door.hinge.rotation.y=start+(target-start)*(t*t*(3-2*t));if(t<1)requestAnimationFrame(animateDoor)};requestAnimationFrame(animateDoor);prompt.remove();};
+   $('bv21DoorNo').onclick=()=>prompt.remove();
+  }
+  function crossedDoor(from,to,nx,nz){
+   if(!from&&!to)return null;
+   return tourDoorRuntime.find(d=>{
+    if(d.floor!==currentFloorLevel)return false;
+    const owner=roomRects.find(q=>q.floor===d.floor&&q.r.id===d.roomId);
+    if(!owner)return false;
+    const belongs=(!from&&to&&to===owner)||(from&&!to&&from===owner)||(from&&to&&from!==to&&(from===owner||to===owner));
+    if(!belongs)return false;
+    if(d.axis==='z'){const crossed=(pz-d.z)*(nz-d.z)<=0&&Math.abs(nz-pz)>.001;return crossed&&Math.abs((pz+nz)/2-d.z)<.55&&Math.abs(nx-d.x)<d.gap/2-.05;}
+    const crossed=(px-d.x)*(nx-d.x)<=0&&Math.abs(nx-px)>.001;return crossed&&Math.abs((px+nx)/2-d.x)<.55&&Math.abs(nz-d.z)<d.gap/2-.05;
+   })||null;
+  }
+  function move(dx,dz){const nx=px+dx,nz=pz+dz,from=activeRect(px,pz),to=activeRect(nx,nz);const inPlot=Math.abs(nx)<=walkPlotW/2-.25&&nz>=-walkPlotD/2+.25&&nz<=walkPlotD/2+2.8;let allowed=false;if(inPlot){if(!from&&!to)allowed=true;else if(from&&to&&(to===from||canCross(from,to,nx,nz)))allowed=true;else if(!from&&to){const cx=(to.x0+to.x1)/2,cz=(to.z0+to.z1)/2;const nearDoor=((Math.abs(nz-to.z0)<.62||Math.abs(nz-to.z1)<.62)&&nx>=to.x0-.15&&nx<=to.x1+.15)||((Math.abs(nx-to.x0)<.62||Math.abs(nx-to.x1)<.62)&&nz>=to.z0-.15&&nz<=to.z1+.15);allowed=nearDoor;}else if(from&&!to){const cx=(from.x0+from.x1)/2,cz=(from.z0+from.z1)/2;const nearExit=((Math.abs(nz-from.z0)<.62||Math.abs(nz-from.z1)<.62)&&nx>=from.x0-.15&&nx<=from.x1+.15)||((Math.abs(nx-from.x0)<.62||Math.abs(nx-from.x1)<.62)&&nz>=from.z0-.15&&nz<=from.z1+.15);allowed=nearExit;}}if(allowed){const door=crossedDoor(from,to,nx,nz);if(door&&!door.open){showDoorPrompt(door);allowed=false;}}if(allowed){px=nx;pz=nz;}camera.position.set(px,1.62+currentFloorLevel*floorHeight,pz);const found=activeRect(px,pz);if(found){tourRoomIndex=found.roomIndex;$('tourRoomSelect').value=found.floor+':'+found.roomIndex;$('tourRoomName').textContent=found.r.name||'Room '+(found.roomIndex+1);$('tourRoomMeta').textContent=`Floor ${found.floor+1} · ${found.r.w} × ${found.r.h} ft · ${(found.r.w*found.r.h).toLocaleString('en-IN')} sq.ft. · Actual-scale preview`;}else{$('tourRoomName').textContent='Outside · Full exterior';$('tourRoomMeta').textContent='Walk from the front gate to the entrance. Press E in the staircase to change floors.';}}
   function look(dx,dy){yaw-=dx*.0022;pitch=Math.max(-1.25,Math.min(1.25,pitch-dy*.0022));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}
   const onKeyDown=e=>{if(tourMode!=='walk')return;if(e.key.toLowerCase()==='e'){const here=activeRect(px,pz);if(here&&(here.r.name||'').toLowerCase().includes('stair')){currentFloorLevel=(currentFloorLevel+1)%Math.max(1,+$('floors').value||1);camera.position.y=1.62+currentFloorLevel*floorHeight;$('tourRoomName').textContent='Staircase · Floor '+(currentFloorLevel+1);$('tourRoomMeta').textContent='You moved to the next floor. Continue exploring.';}else{$('tourRoomMeta').textContent='Move into the Staircase room before pressing E to change floors.';}return}if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){tourKeys[e.key.toLowerCase()]=true;e.preventDefault()}};const onKeyUp=e=>{tourKeys[e.key.toLowerCase()]=false};
   const onMouseMove=e=>{if(tourMode!=='walk')return;if(document.pointerLockElement===renderer.domElement){look(e.movementX,e.movementY)}else if(dragging){look(e.clientX-lastX,e.clientY-lastY);lastX=e.clientX;lastY=e.clientY}};
