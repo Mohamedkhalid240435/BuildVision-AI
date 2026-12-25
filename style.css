@@ -74,3 +74,22 @@ header{position:relative;overflow:hidden;background:linear-gradient(112deg,#101d
 .tour-current strong{font-size:16px}
 .bv16-door-card .actions{margin-top:8px}
 .bv16-door-card .hint{line-height:1.5}
+
+/* BuildVision AI v0.21 — requirements and in-tour room information */
+.bv21-requirements{margin:10px 0 16px;padding:16px;border:1px solid #dbe4ef;border-radius:14px;background:linear-gradient(145deg,#fbfdff,#f3f7fc)}
+.bv21-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bv21-head strong{display:block;color:#1e3554;font-size:15px}
+.bv21-head p{margin:3px 0 0;color:#718096;font-size:12px}
+.bv21-results{margin-top:12px}
+.bv21-summary{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:#fff;border:1px solid #e1e8f0;border-radius:10px;font-size:12px;color:#53657b}
+.bv21-summary strong{color:#a33b36}
+.bv21-check{display:flex;flex-direction:column;gap:2px;margin-top:7px;padding:9px 11px;border:1px solid #e3e9f1;border-left-width:4px;border-radius:9px;background:#fff;font-size:12px}
+.bv21-check span{color:#6b788a}
+.bv21-check.error{border-left-color:#c2414b}.bv21-check.warning{border-left-color:#c58a2b}.bv21-check.pass{border-left-color:#16845b}
+.bv21-room-panel{position:absolute;z-index:8;right:16px;top:16px;width:min(300px,calc(100% - 32px));display:flex;flex-direction:column;gap:5px;padding:13px 42px 13px 14px;border:1px solid #ffffff65;border-radius:13px;background:rgba(16,29,51,.88);color:#fff;box-shadow:0 12px 30px #06152b35;backdrop-filter:blur(12px);opacity:0;transform:translateX(12px);pointer-events:none;transition:opacity .25s,transform .25s}
+.bv21-room-panel.visible{opacity:1;transform:none;pointer-events:auto}
+.bv21-room-panel.pinned{border-color:#8fb4ff}
+.bv21-room-panel strong{font-size:14px}.bv21-room-panel span{font-size:11px;line-height:1.45;color:#d9e6f6}
+.bv21-room-panel button{position:absolute;right:9px;top:8px;border:0;background:#ffffff18;color:#fff;border-radius:8px;width:27px;height:27px;font-size:18px;cursor:pointer}
+#tour3d{position:relative}
+@media(max-width:600px){.bv21-room-panel{right:9px;top:9px;width:min(260px,calc(100% - 18px))}.bv21-head .btn{width:100%}}
